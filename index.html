@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bodycote (BOY LN) | First Principles Research Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--bg:#0a0e17;--card:#111827;--card2:#1a2236;--accent:#3b82f6;--accent2:#10b981;--accent3:#f59e0b;--accent4:#ef4444;--accent5:#8b5cf6;--text:#e2e8f0;--text2:#94a3b8;--border:#1e293b;--glow:rgba(59,130,246,0.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:1000;background:rgba(10,14,23,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0}
+.nav-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;padding:0 24px;gap:8px;overflow-x:auto;white-space:nowrap}
+.nav-inner::-webkit-scrollbar{height:0}
+.nav-brand{font-weight:800;font-size:1.1rem;color:var(--accent);padding:16px 12px 16px 0;border-right:1px solid var(--border);margin-right:8px;flex-shrink:0}
+.nav-link{padding:16px 12px;color:var(--text2);text-decoration:none;font-size:0.78rem;font-weight:500;transition:all 0.2s;border-bottom:2px solid transparent;letter-spacing:0.3px;text-transform:uppercase;flex-shrink:0}
+.nav-link:hover,.nav-link.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%);padding:60px 24px 40px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(59,130,246,0.08) 0%,transparent 50%);animation:pulse 8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0.5}50%{opacity:1}}
+.hero-inner{max-width:1400px;margin:0 auto;position:relative;z-index:1}
+.hero-tag{display:inline-block;background:rgba(59,130,246,0.15);color:var(--accent);padding:4px 14px;border-radius:20px;font-size:0.75rem;font-weight:600;margin-bottom:16px;letter-spacing:1px;text-transform:uppercase}
+.hero h1{font-size:2.8rem;font-weight:800;background:linear-gradient(135deg,#fff 0%,#93c5fd 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.hero-sub{font-size:1.1rem;color:var(--text2);margin-bottom:32px;max-width:700px}
+.hero-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;max-width:1000px}
+.hero-metric{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:16px;text-align:center}
+.hero-metric .label{font-size:0.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.hero-metric .value{font-size:1.6rem;font-weight:800;color:#fff}
+.hero-metric .value.green{color:var(--accent2)}.hero-metric .value.blue{color:var(--accent)}.hero-metric .value.amber{color:var(--accent3)}.hero-metric .value.red{color:var(--accent4)}
+.counter{display:inline-block}
+
+/* SECTIONS */
+.section{max-width:1400px;margin:0 auto;padding:48px 24px}
+.section-head{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.section-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.section-head h2{font-size:1.5rem;font-weight:700}
+.section-head p{color:var(--text2);font-size:0.85rem;margin-top:2px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:20px;transition:all 0.3s}
+.card:hover{border-color:rgba(59,130,246,0.3);box-shadow:0 0 30px var(--glow)}
+.card h3{font-size:1rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card p,.card li{color:var(--text2);font-size:0.88rem;line-height:1.7}
+.card ul{list-style:none;padding:0}.card li{padding:6px 0 6px 20px;position:relative}
+.card li::before{content:'';position:absolute;left:0;top:14px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+
+/* CHART CONTAINERS */
+.chart-container{position:relative;height:350px;margin:16px 0}
+.chart-container.tall{height:420px}
+.chart-container.short{height:280px}
+
+/* TAGS */
+.tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:0.72rem;font-weight:600;margin:2px}
+.tag-blue{background:rgba(59,130,246,0.15);color:var(--accent)}
+.tag-green{background:rgba(16,185,129,0.15);color:var(--accent2)}
+.tag-amber{background:rgba(245,158,11,0.15);color:var(--accent3)}
+.tag-red{background:rgba(239,68,68,0.15);color:var(--accent4)}
+.tag-purple{background:rgba(139,92,246,0.15);color:var(--accent5)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:0.82rem}
+th{background:var(--card2);padding:10px 14px;text-align:left;font-weight:600;color:var(--text2);text-transform:uppercase;font-size:0.72rem;letter-spacing:0.5px;position:sticky;top:0}
+td{padding:10px 14px;border-top:1px solid var(--border)}
+tr:hover td{background:rgba(59,130,246,0.04)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* BULL BEAR */
+.bull-bear{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bull{border-left:3px solid var(--accent2)}.bear{border-left:3px solid var(--accent4)}
+.bull h3{color:var(--accent2)}.bear h3{color:var(--accent4)}
+
+/* BROKER TABLE */
+.broker-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center}
+.broker-rating{font-size:1.8rem;font-weight:800;margin:8px 0}
+.broker-target{font-size:0.85rem;color:var(--text2)}
+
+/* MOAT METER */
+.moat-bar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden;margin:8px 0}
+.moat-fill{height:100%;border-radius:5px;transition:width 1.5s ease}
+
+/* PROCESS FLOW */
+.process-flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.process-step{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;text-align:center;min-width:140px;flex-shrink:0}
+.process-step .step-title{font-size:0.75rem;font-weight:700;color:var(--accent);margin-bottom:4px}
+.process-step .step-desc{font-size:0.72rem;color:var(--text2)}
+.process-arrow{color:var(--accent);font-size:1.2rem;padding:0 6px;flex-shrink:0}
+
+/* MAP */
+.map-container{position:relative;width:100%;max-width:900px;margin:0 auto}
+.map-container svg{width:100%;height:auto}
+.map-dot{cursor:pointer;transition:all 0.3s}
+.map-dot:hover{transform:scale(1.5)}
+.map-tooltip{position:absolute;background:var(--card);border:1px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:0.78rem;pointer-events:none;opacity:0;transition:opacity 0.2s;z-index:100;white-space:nowrap}
+.map-tooltip.show{opacity:1}
+
+/* WIDGET */
+.tradingview-widget{border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab-btn{padding:10px 18px;background:none;border:none;color:var(--text2);font-size:0.82rem;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;font-weight:500}
+.tab-btn:hover,.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none}.tab-content.active{display:block}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+.hero h1{font-size:1.8rem}.grid2,.bull-bear{grid-template-columns:1fr}.hero-metrics{grid-template-columns:repeat(2,1fr)}.nav-brand{font-size:0.9rem}
+}
+
+/* ANIMATIONS */
+.fade-in{opacity:0;transform:translateY(20px);transition:all 0.6s ease}.fade-in.visible{opacity:1;transform:translateY(0)}
+.slide-in{opacity:0;transform:translateX(-20px);transition:all 0.6s ease}.slide-in.visible{opacity:1;transform:translateX(0)}
+
+/* DIVIDER */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:48px 0}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border)}
+.timeline-item{position:relative;margin-bottom:24px}
+.timeline-item::before{content:'';position:absolute;left:-26px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.timeline-item .tl-date{font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:2px}
+.timeline-item .tl-text{font-size:0.85rem;color:var(--text2)}
+
+/* INFO BOX */
+.info-box{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:10px;padding:16px 20px;margin:16px 0;font-size:0.85rem;color:var(--text2)}
+.info-box strong{color:var(--accent)}
+
+/* SWOT */
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.swot-cell{padding:20px;border-radius:12px}
+.swot-s{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2)}
+.swot-w{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)}
+.swot-o{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2)}
+.swot-t{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2)}
+.swot-cell h4{font-size:0.85rem;font-weight:700;margin-bottom:10px}
+.swot-s h4{color:var(--accent2)}.swot-w h4{color:var(--accent4)}.swot-o h4{color:var(--accent)}.swot-t h4{color:var(--accent3)}
+.swot-cell li::before{width:6px;height:6px;top:12px}
+.swot-s li::before{background:var(--accent2)}.swot-w li::before{background:var(--accent4)}.swot-o li::before{background:var(--accent)}.swot-t li::before{background:var(--accent3)}
+
+/* ACCORDION */
+.accordion{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.acc-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;cursor:pointer;background:var(--card);transition:background 0.2s}
+.acc-header:hover{background:var(--card2)}
+.acc-header h4{font-size:0.88rem;font-weight:600}
+.acc-chevron{transition:transform 0.3s;color:var(--text2)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height 0.4s ease}
+.acc-body-inner{padding:0 18px 18px}
+.accordion.open .acc-body{max-height:2000px}
+.accordion.open .acc-chevron{transform:rotate(180deg)}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+<div class="nav-inner">
+<div class="nav-brand">BOY LN</div>
+<a href="#overview" class="nav-link active">Overview</a>
+<a href="#first-principles" class="nav-link">First Principles</a>
+<a href="#business-model" class="nav-link">Business Model</a>
+<a href="#moat" class="nav-link">Moat</a>
+<a href="#strategy" class="nav-link">Strategy</a>
+<a href="#financials" class="nav-link">Financials</a>
+<a href="#valuation" class="nav-link">Valuation</a>
+<a href="#bull-bear" class="nav-link">Bull vs Bear</a>
+<a href="#competitors" class="nav-link">Competitors</a>
+<a href="#supply-chain" class="nav-link">Supply Chain</a>
+<a href="#global-footprint" class="nav-link">Global Map</a>
+<a href="#risks" class="nav-link">Risks</a>
+<a href="#catalysts" class="nav-link">Catalysts</a>
+</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="overview">
+<div class="hero-inner">
+<div class="hero-tag">LSE: BOY &middot; Thermal Processing &middot; UK Industrials</div>
+<h1>Bodycote PLC</h1>
+<p class="hero-sub">The world's largest provider of thermal processing services &mdash; operating 165+ facilities across 22 countries. The invisible backbone of modern manufacturing.</p>
+<div class="hero-metrics">
+<div class="hero-metric"><div class="label">Market Cap</div><div class="value blue">&pound;<span class="counter" data-target="1085">0</span>m</div></div>
+<div class="hero-metric"><div class="label">Revenue FY25</div><div class="value">&pound;<span class="counter" data-target="727">0</span>m</div></div>
+<div class="hero-metric"><div class="label">Adj. EBITA Margin</div><div class="value green"><span class="counter" data-target="15.7" data-decimals="1">0</span>%</div></div>
+<div class="hero-metric"><div class="label">Net Debt/EBITDA</div><div class="value amber"><span class="counter" data-target="0.6" data-decimals="1">0</span>x</div></div>
+<div class="hero-metric"><div class="label">Dividend Yield</div><div class="value green"><span class="counter" data-target="5.2" data-decimals="1">0</span>%</div></div>
+<div class="hero-metric"><div class="label">Facilities</div><div class="value"><span class="counter" data-target="165">0</span>+</div></div>
+</div>
+</div>
+</section>
+
+<!-- TRADINGVIEW WIDGET -->
+<div class="section" style="padding-top:0;padding-bottom:20px">
+<div class="tradingview-widget">
+<div id="tradingview-chart" style="height:420px">
+<!-- TradingView Widget BEGIN -->
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script type="text/javascript">
+new TradingView.widget({"autosize":true,"symbol":"LSE:BOY","interval":"D","timezone":"Europe/London","theme":"dark","style":"1","locale":"en","toolbar_bg":"#111827","enable_publishing":false,"hide_top_toolbar":false,"hide_side_toolbar":false,"allow_symbol_change":true,"container_id":"tradingview-chart","backgroundColor":"#111827","gridColor":"#1e293b"});
+</script>
+<!-- TradingView Widget END -->
+</div>
+</div>
+</div>
+
+<!-- FIRST PRINCIPLES: WHAT IS HEAT TREATMENT? -->
+<section class="section fade-in" id="first-principles">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(59,130,246,0.15);color:var(--accent)"><i class="fas fa-lightbulb"></i></div>
+<div><h2>First Principles: What is Thermal Processing?</h2><p>Understanding Bodycote from the ground up &mdash; assume zero prior knowledge</p></div>
+</div>
+
+<div class="card">
+<h3><i class="fas fa-fire" style="color:var(--accent3)"></i> The Fundamental Problem</h3>
+<p>Metals fresh from a foundry or forge are rarely ready to use. A turbine blade in a jet engine must survive 1,500&deg;C gas temperatures and 40,000 RPM rotation. A car gearbox must endure millions of gear shifts. A hip implant must last 20+ years inside a human body. Raw metal simply cannot do this.</p>
+<p style="margin-top:12px"><strong>Heat treatment</strong> is the controlled heating and cooling of metals to alter their internal structure (microstructure) &mdash; making them harder, tougher, more wear-resistant, or corrosion-proof. Think of it like baking bread: the ingredients are the same, but the temperature, timing, and process determine whether you get a baguette or a brick.</p>
+</div>
+
+<div class="info-box">
+<strong>Why does this matter?</strong> Approximately 80% of all heat treatment is still done in-house by manufacturers in their own furnaces. Bodycote's entire business opportunity is convincing companies to outsource this work. At only ~20% outsourced penetration, the runway is enormous.
+</div>
+
+<div class="grid3" style="margin-top:20px">
+<div class="card">
+<h3><i class="fas fa-temperature-high" style="color:var(--accent4)"></i> Classical Heat Treatment</h3>
+<p>The bread-and-butter: heating metals in furnaces above 1,000&deg;C, then cooling them at controlled rates. This tunes hardness, strength, and ductility. Used for automotive gears, construction tools, and industrial machinery. More commoditized, but Bodycote adds value via precision and proprietary low-distortion processes.</p>
+</div>
+<div class="card">
+<h3><i class="fas fa-compress-arrows-alt" style="color:var(--accent)"></i> Hot Isostatic Pressing (HIP)</h3>
+<p>Subjects parts to extreme heat (up to 2,000&deg;C) and pressure (45,000 psi) simultaneously using argon gas. This eliminates tiny internal voids (microporosity) in metal castings, dramatically improving fatigue life. Critical for jet engine turbine blades and medical implants. Bodycote operates the world's largest HIP network. Each HIP vessel costs &pound;20-30 million.</p>
+</div>
+<div class="card">
+<h3><i class="fas fa-shield-alt" style="color:var(--accent2)"></i> S3P &amp; Kolsterising&reg;</h3>
+<p>A Bodycote-exclusive technology. It surface-hardens stainless steel, nickel alloys, and cobalt-chrome without sacrificing corrosion resistance &mdash; a metallurgical holy grail. Uses low-temperature carbon/nitrogen diffusion. No dimensional change means precision parts need no post-treatment machining. No competitor can replicate this.</p>
+</div>
+</div>
+
+<h3 style="margin:24px 0 16px;font-size:1.1rem">How Thermal Processing Fits Into Manufacturing</h3>
+<div class="process-flow">
+<div class="process-step"><div class="step-title">Raw Material</div><div class="step-desc">Metal alloys, powders, castings</div></div>
+<div class="process-arrow"><i class="fas fa-arrow-right"></i></div>
+<div class="process-step"><div class="step-title">Forming</div><div class="step-desc">Forging, casting, machining, 3D printing</div></div>
+<div class="process-arrow"><i class="fas fa-arrow-right"></i></div>
+<div class="process-step" style="border-color:var(--accent);background:rgba(59,130,246,0.1)"><div class="step-title" style="color:#fff">BODYCOTE</div><div class="step-desc">Heat treat, HIP, coat, harden</div></div>
+<div class="process-arrow"><i class="fas fa-arrow-right"></i></div>
+<div class="process-step"><div class="step-title">Assembly</div><div class="step-desc">OEM integrates into final product</div></div>
+<div class="process-arrow"><i class="fas fa-arrow-right"></i></div>
+<div class="process-step"><div class="step-title">End Use</div><div class="step-desc">Jet engine, car, power turbine, implant</div></div>
+</div>
+</section>
+
+<!-- BUSINESS MODEL -->
+<section class="section fade-in" id="business-model">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(16,185,129,0.15);color:var(--accent2)"><i class="fas fa-cogs"></i></div>
+<div><h2>Business Model Deep Dive</h2><p>How Bodycote makes money and why customers keep coming back</p></div>
+</div>
+
+<div class="card">
+<h3>The Outsourced Model: Why Customers Pay Bodycote</h3>
+<p>Bodycote doesn't make components &mdash; it <em>transforms</em> them. Manufacturers send their raw parts to Bodycote, which processes them and sends them back with dramatically improved properties. This "toll processing" model means:</p>
+<ul>
+<li><strong>Capital avoidance:</strong> A single HIP vessel costs &pound;20-30m. An aerospace-grade vacuum furnace: &pound;2-5m. By outsourcing, OEMs avoid building their own.</li>
+<li><strong>Carbon reduction:</strong> Bodycote's aggregated model delivers up to 60% fewer emissions vs. in-house. Its furnaces run at optimal fill rates across hundreds of clients.</li>
+<li><strong>Quality assurance:</strong> Bodycote holds ~50 Nadcap-certified sites globally. Its nearest US competitor has fewer than 20. These certifications take years and millions to obtain.</li>
+<li><strong>Geographic proximity:</strong> Metal parts are heavy and expensive to ship. Bodycote co-locates near manufacturing hubs, offering fast turnarounds within tight regional radiuses.</li>
+</ul>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3><i class="fas fa-layer-group" style="color:var(--accent5)"></i> Two Divisions</h3>
+<div class="chart-container short">
+<canvas id="divisionChart"></canvas>
+</div>
+</div>
+<div class="card">
+<h3><i class="fas fa-industry" style="color:var(--accent3)"></i> End Markets (FY25 Revenue Split)</h3>
+<div class="chart-container short">
+<canvas id="endMarketChart"></canvas>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3><i class="fas fa-globe" style="color:var(--accent)"></i> Geographic Revenue Breakdown (FY25)</h3>
+<div class="chart-container">
+<canvas id="geoChart"></canvas>
+</div>
+</div>
+</section>
+
+<!-- COMPETITIVE MOAT -->
+<section class="section fade-in" id="moat">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(139,92,246,0.15);color:var(--accent5)"><i class="fas fa-chess-rook"></i></div>
+<div><h2>Competitive Moat Analysis</h2><p>Why competitors can't easily replicate what Bodycote does</p></div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3>Moat Source: Switching Costs & Certifications</h3>
+<p>In aerospace, changing your heat treatment supplier is terrifying. If a poorly treated turbine blade cracks mid-flight, the resulting regulatory fines and liabilities can reach hundreds of millions. OEMs like Rolls-Royce and Pratt &amp; Whitney require:</p>
+<ul>
+<li><strong>Nadcap accreditation</strong> &mdash; the gold standard for aerospace processing. Takes 1-2 years and millions of dollars per facility.</li>
+<li><strong>Decade-long field records</strong> proving technology stability. Customers like Saudi Aramco or Pratt &amp; Whitney won't qualify you without it.</li>
+<li><strong>OEM-specific qualification</strong> &mdash; each customer has additional proprietary approval processes on top of Nadcap.</li>
+</ul>
+<div class="moat-bar"><div class="moat-fill" style="width:92%;background:linear-gradient(90deg,var(--accent),var(--accent5))"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text2)"><span>Low barrier</span><span style="color:var(--accent5);font-weight:700">92/100 &mdash; Very High</span></div>
+</div>
+<div class="card">
+<h3>Moat Source: Proprietary IP & Capital Intensity</h3>
+<p>Bodycote's Specialist Technologies are protected by both patents and sheer capital requirements:</p>
+<ul>
+<li><strong>S3P/Kolsterising&reg;</strong> &mdash; Exclusive to Bodycote. No competitor can replicate the low-temperature diffusion process that hardens stainless steel without reducing corrosion resistance.</li>
+<li><strong>HIP vessels</strong> cost &pound;20-30m each. Bodycote operates 50+ globally &mdash; 4x the capacity of its nearest competitor in Europe/NA.</li>
+<li><strong>Powdermet&reg;</strong> consolidates metal powders into 100% dense near-net-shape components. Enables parts impossible to forge conventionally.</li>
+</ul>
+<div class="moat-bar"><div class="moat-fill" style="width:88%;background:linear-gradient(90deg,var(--accent2),var(--accent))"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text2)"><span>Low barrier</span><span style="color:var(--accent);font-weight:700">88/100 &mdash; Very High</span></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Moat Source: Network Scale &amp; ESG Cost Advantage</h3>
+<div class="grid2" style="margin-top:12px">
+<div>
+<ul>
+<li><strong>165+ facilities in 22 countries</strong> &mdash; no competitor comes close to this multi-local coverage</li>
+<li><strong>~60% market share</strong> in high-end thermal processing (expert estimate)</li>
+<li><strong>"Hub and spoke" model</strong> captures global contracts while servicing local needs</li>
+<li><strong>Co-location</strong> near major OEM hubs with "factory gates" partnerships</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><strong>60% fewer emissions</strong> vs. in-house processing due to aggregated utilization</li>
+<li><strong>27% improvement</strong> in energy intensity since 2019</li>
+<li><strong>Bureau Veritas-validated</strong> Product Carbon Footprint calculators covering ~80% of revenues</li>
+<li><strong>Up to 90% CO2 reduction</strong> for customers switching to low-pressure carburizing + renewables</li>
+</ul>
+</div>
+</div>
+<div class="moat-bar"><div class="moat-fill" style="width:85%;background:linear-gradient(90deg,var(--accent3),var(--accent2))"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text2)"><span>Low barrier</span><span style="color:var(--accent2);font-weight:700">85/100 &mdash; High</span></div>
+</div>
+
+<div class="card">
+<h3>Moat Vulnerability Assessment</h3>
+<div class="chart-container">
+<canvas id="moatRadar"></canvas>
+</div>
+</div>
+</section>
+
+<!-- STRATEGY -->
+<section class="section fade-in" id="strategy">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(245,158,11,0.15);color:var(--accent3)"><i class="fas fa-route"></i></div>
+<div><h2>"Optimise, Perform, Grow" Strategy</h2><p>Management's three-pillar transformation playbook under CEO Jim Fairbairn</p></div>
+</div>
+
+<div class="grid3">
+<div class="card" style="border-top:3px solid var(--accent4)">
+<h3><i class="fas fa-cut" style="color:var(--accent4)"></i> OPTIMISE</h3>
+<p><strong>Goal:</strong> Close/consolidate sub-scale, carbon-intensive non-core facilities</p>
+<ul>
+<li>Sold 10 French automotive/industrial sites for &pound;19m (Nov 2025)</li>
+<li>85% of planned 21 non-core site closures complete by end-2026</li>
+<li>&pound;15m+ run-rate profit benefits by mid-2027</li>
+<li>Savings phasing: &pound;4m FY26, &pound;5m FY27, &pound;2m FY28</li>
+</ul>
+</div>
+<div class="card" style="border-top:3px solid var(--accent3)">
+<h3><i class="fas fa-tachometer-alt" style="color:var(--accent3)"></i> PERFORM</h3>
+<p><strong>Goal:</strong> Embed operational excellence via the "HEAT" program</p>
+<ul>
+<li>Lean manufacturing tools: 5S, daily management boards, kaizen</li>
+<li>Cincinnati pilot: reduced parts travel by 5 miles/week, freed 500 sq ft</li>
+<li>100 basis point margin uplift targeted by 2028</li>
+<li>New COO role created for standardization across network</li>
+</ul>
+</div>
+<div class="card" style="border-top:3px solid var(--accent2)">
+<h3><i class="fas fa-chart-line" style="color:var(--accent2)"></i> GROW</h3>
+<p><strong>Goal:</strong> Accelerate via M&A, cross-selling, and organic capex</p>
+<ul>
+<li>$25m investment in Ohio + California A&D sites</li>
+<li>$20m HIP capacity expansion (US + Europe)</li>
+<li>$10m first S3P facility in South Korea (greenfield)</li>
+<li>~50 active M&A targets (&pound;10-50m range) in pipeline</li>
+<li>New global end-market sales teams (dismantled regional silos)</li>
+</ul>
+</div>
+</div>
+
+<div class="card">
+<h3><i class="fas fa-bullseye" style="color:var(--accent3)"></i> Margin Bridge to 20% Target (by 2028)</h3>
+<div class="chart-container short">
+<canvas id="marginBridgeChart"></canvas>
+</div>
+</div>
+
+<div class="card">
+<h3><i class="fas fa-history" style="color:var(--accent5)"></i> Key M&A History</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Date</th><th>Target</th><th>Value</th><th>EV/EBITDA</th><th>Rationale</th></tr></thead>
+<tbody>
+<tr><td>Jan 2026</td><td>Spectrum Thermal Processing</td><td>$8.0m</td><td>8.1x</td><td>Nadcap A&D facility, Rhode Island (NE US aerospace)</td></tr>
+<tr><td>Jan 2024</td><td>Lake City Heat Treating</td><td>$66.5m</td><td>N/A</td><td>North American vacuum heat treatment + HIP for medical</td></tr>
+<tr><td>Dec 2019</td><td>Ellison Surface Technologies</td><td>$200.0m</td><td>20.2x</td><td>Premium aerospace surface coatings platform</td></tr>
+<tr><td>Oct 2012</td><td>CCHT LLC</td><td>$68.0m</td><td>5.8x</td><td>US commercial heat treating capacity</td></tr>
+<tr><td>Apr 2012</td><td>Curtiss-Wright (Heat Treatment)</td><td>$52.0m</td><td>N/A</td><td>Metal heat treating bolt-on</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- FINANCIALS -->
+<section class="section fade-in" id="financials">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(16,185,129,0.15);color:var(--accent2)"><i class="fas fa-chart-bar"></i></div>
+<div><h2>Financial Performance</h2><p>Historical trends, JPMorgan estimates, and key operating metrics</p></div>
+</div>
+
+<div class="tabs">
+<button class="tab-btn active" onclick="showTab('revenue-tab',this)">Revenue & Growth</button>
+<button class="tab-btn" onclick="showTab('margins-tab',this)">Margins</button>
+<button class="tab-btn" onclick="showTab('cashflow-tab',this)">Cash Flow</button>
+<button class="tab-btn" onclick="showTab('balance-tab',this)">Balance Sheet</button>
+</div>
+
+<div id="revenue-tab" class="tab-content active">
+<div class="grid2">
+<div class="card">
+<h3>Group Revenue (&pound;m) &mdash; History + JPMe</h3>
+<div class="chart-container">
+<canvas id="revenueChart"></canvas>
+</div>
+</div>
+<div class="card">
+<h3>Revenue by End Market Trend</h3>
+<div class="chart-container">
+<canvas id="endMarketTrendChart"></canvas>
+</div>
+</div>
+</div>
+</div>
+
+<div id="margins-tab" class="tab-content">
+<div class="grid2">
+<div class="card">
+<h3>EBITA Margin (%) &mdash; Path to 20% Target</h3>
+<div class="chart-container">
+<canvas id="ebitaMarginChart"></canvas>
+</div>
+</div>
+<div class="card">
+<h3>Divisional Margins (%)</h3>
+<div class="chart-container">
+<canvas id="divMarginChart"></canvas>
+</div>
+</div>
+</div>
+</div>
+
+<div id="cashflow-tab" class="tab-content">
+<div class="grid2">
+<div class="card">
+<h3>Cash Flow Generation (&pound;m)</h3>
+<div class="chart-container">
+<canvas id="cashFlowChart"></canvas>
+</div>
+</div>
+<div class="card">
+<h3>Capital Allocation (&pound;m) FY25</h3>
+<div class="chart-container short">
+<canvas id="capAllocChart"></canvas>
+</div>
+</div>
+</div>
+</div>
+
+<div id="balance-tab" class="tab-content">
+<div class="grid2">
+<div class="card">
+<h3>Net Debt / EBITDA &amp; Leverage</h3>
+<div class="chart-container">
+<canvas id="leverageChart"></canvas>
+</div>
+</div>
+<div class="card">
+<h3>Key Balance Sheet Metrics (FY25)</h3>
+<div class="grid2" style="gap:12px">
+<div class="hero-metric" style="background:var(--card2)"><div class="label">Net Debt (ex. leases)</div><div class="value amber">&pound;104.8m</div></div>
+<div class="hero-metric" style="background:var(--card2)"><div class="label">RCF Facility</div><div class="value blue">&pound;251m</div></div>
+<div class="hero-metric" style="background:var(--card2)"><div class="label">Available Headroom</div><div class="value green">&pound;156.2m</div></div>
+<div class="hero-metric" style="background:var(--card2)"><div class="label">Leverage Range</div><div class="value">0.5-1.5x</div></div>
+<div class="hero-metric" style="background:var(--card2)"><div class="label">Dividend Streak</div><div class="value green">38 yrs</div></div>
+<div class="hero-metric" style="background:var(--card2)"><div class="label">Buyback</div><div class="value blue">&pound;80m</div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3><i class="fas fa-table" style="color:var(--accent)"></i> JPMorgan Financial Summary (&pound;m)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Metric</th><th class="num">FY22</th><th class="num">FY23</th><th class="num">FY24</th><th class="num">FY25A</th><th class="num" style="color:var(--accent)">FY26E</th><th class="num" style="color:var(--accent)">FY27E</th><th class="num" style="color:var(--accent)">FY28E</th></tr></thead>
+<tbody>
+<tr><td>Revenue</td><td class="num">744</td><td class="num">803</td><td class="num">757</td><td class="num">727</td><td class="num">720</td><td class="num">741</td><td class="num">767</td></tr>
+<tr><td>Adj. EBITDA</td><td class="num">201</td><td class="num">202</td><td class="num">204</td><td class="num">185</td><td class="num">194</td><td class="num">206</td><td class="num">215</td></tr>
+<tr><td>Adj. EBITDA Margin</td><td class="num">27.0%</td><td class="num">25.1%</td><td class="num">27.0%</td><td class="num">25.5%</td><td class="num">26.9%</td><td class="num">27.8%</td><td class="num">28.0%</td></tr>
+<tr><td>Adj. EBITA</td><td class="num">121</td><td class="num">128</td><td class="num">129</td><td class="num">114</td><td class="num">122</td><td class="num">134</td><td class="num">141</td></tr>
+<tr><td>EBITA Margin</td><td class="num">16.2%</td><td class="num">15.9%</td><td class="num">17.0%</td><td class="num">15.7%</td><td class="num">16.9%</td><td class="num">18.1%</td><td class="num">18.4%</td></tr>
+<tr><td>Adj. EPS (p)</td><td class="num">42.5</td><td class="num">48.1</td><td class="num">48.4</td><td class="num">44.3</td><td class="num">48.9</td><td class="num">55.4</td><td class="num">59.7</td></tr>
+<tr><td>FCF</td><td class="num">112</td><td class="num">119</td><td class="num">90</td><td class="num">77</td><td class="num">76</td><td class="num">89</td><td class="num">92</td></tr>
+<tr><td>DPS (p)</td><td class="num">21.3</td><td class="num">22.7</td><td class="num">23.0</td><td class="num">23.0</td><td class="num">24.1</td><td class="num">24.8</td><td class="num">27.4</td></tr>
+<tr><td>Net Debt/EBITDA</td><td class="num">0.1x</td><td class="num">0.3x</td><td class="num">0.6x</td><td class="num">0.9x</td><td class="num">1.1x</td><td class="num">1.1x</td><td class="num">0.9x</td></tr>
+<tr><td>ROCE</td><td class="num">10.8%</td><td class="num">10.5%</td><td class="num">13.0%</td><td class="num">10.4%</td><td class="num">10.7%</td><td class="num">11.3%</td><td class="num">11.6%</td></tr>
+</tbody>
+</table>
+</div>
+<p style="font-size:0.72rem;color:var(--text2);margin-top:8px">Source: JPMorgan Cazenove estimates (March 2026). FY26-28 are estimates.</p>
+</div>
+</section>
+
+<!-- VALUATION -->
+<section class="section fade-in" id="valuation">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(59,130,246,0.15);color:var(--accent)"><i class="fas fa-calculator"></i></div>
+<div><h2>Valuation</h2><p>How the sell-side values Bodycote and the key debates</p></div>
+</div>
+
+<div class="grid4">
+<div class="broker-card"><div style="font-size:0.75rem;color:var(--text2)">Deutsche Bank</div><div class="broker-rating" style="color:var(--accent2)">BUY</div><div class="broker-target">Target: <strong>835p</strong></div><div style="font-size:0.72rem;color:var(--text2);margin-top:4px">SOTP (end-market)</div></div>
+<div class="broker-card"><div style="font-size:0.75rem;color:var(--text2)">Jefferies</div><div class="broker-rating" style="color:var(--accent2)">BUY</div><div class="broker-target">Target: <strong>920p</strong></div><div style="font-size:0.72rem;color:var(--text2);margin-top:4px">SOTP + implied</div></div>
+<div class="broker-card"><div style="font-size:0.75rem;color:var(--text2)">HSBC</div><div class="broker-rating" style="color:var(--accent2)">BUY</div><div class="broker-target">Target: <strong>630p</strong></div><div style="font-size:0.72rem;color:var(--text2);margin-top:4px">DCF + SOTP blend</div></div>
+<div class="broker-card"><div style="font-size:0.75rem;color:var(--text2)">JPMorgan</div><div class="broker-rating" style="color:var(--accent3)">NEUTRAL</div><div class="broker-target">Target: <strong>700p</strong></div><div style="font-size:0.72rem;color:var(--text2);margin-top:4px">Reverse DCF (10x)</div></div>
+<div class="broker-card"><div style="font-size:0.75rem;color:var(--text2)">RBC</div><div class="broker-rating" style="color:var(--text2)">HOLD</div><div class="broker-target">Target: <strong>775p</strong></div><div style="font-size:0.72rem;color:var(--text2);margin-top:4px">Historical P/E</div></div>
+</div>
+
+<div class="grid2" style="margin-top:20px">
+<div class="card">
+<h3>Valuation Multiples (JPMe)</h3>
+<div class="chart-container">
+<canvas id="valuationChart"></canvas>
+</div>
+</div>
+<div class="card">
+<h3>Analyst Price Targets vs. Current Price</h3>
+<div class="chart-container">
+<canvas id="priceTargetChart"></canvas>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3><i class="fas fa-puzzle-piece" style="color:var(--accent5)"></i> Deutsche Bank SOTP &mdash; The Key Bull Argument</h3>
+<p>Deutsche Bank's sum-of-the-parts analysis reveals that A&D alone covers ~94% of Bodycote's enterprise value. This implies the market is pricing the non-A&D business (which still earns low-to-mid teen margins) at just 1.0x EV/EBIT &mdash; essentially for free.</p>
+<div class="table-wrap" style="margin-top:12px">
+<table>
+<thead><tr><th>Segment</th><th class="num">EV/EBIT Multiple</th><th class="num">% of EV</th><th>Benchmark</th></tr></thead>
+<tbody>
+<tr><td>Aerospace & Defence</td><td class="num">16.0x</td><td class="num">~94%</td><td>EU A&D sector avg ~20.0x</td></tr>
+<tr><td>Non-A&D (Auto, GI, Energy)</td><td class="num">~1.0x</td><td class="num">~6%</td><td>Despite 12-15% margins</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- BULL vs BEAR -->
+<section class="section fade-in" id="bull-bear">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(16,185,129,0.15);color:var(--accent2)"><i class="fas fa-balance-scale"></i></div>
+<div><h2>Bull vs Bear Case</h2><p>The key debates investors are having about Bodycote</p></div>
+</div>
+
+<div class="bull-bear">
+<div class="card bull">
+<h3><i class="fas fa-arrow-up"></i> The Bull Case</h3>
+<ul>
+<li><strong>A&D super-cycle:</strong> 14% organic growth in H2 2025, projected to contribute 50%+ of EBITA by 2027. Structural, not cyclical.</li>
+<li><strong>Self-help margin expansion:</strong> "Optimise" delivers &pound;15m+ savings; "Perform" adds 100bps. Path to 20% margins by 2028.</li>
+<li><strong>Hidden value:</strong> Deutsche Bank argues non-A&D trades at just 1x EV/EBIT despite 12-15% margins. Free option value.</li>
+<li><strong>FCF machine:</strong> 6-8% free cash flow yield funds &pound;80m buyback AND &pound;200m+ M&A firepower simultaneously.</li>
+<li><strong>Outsourcing tailwind:</strong> Only 20% of heat treatment outsourced. Decarbonization pressure accelerates the shift.</li>
+<li><strong>IGT renaissance:</strong> Data center power demand driving Siemens Energy/GE Vernova turbine orders.</li>
+<li><strong>Indestructible moat:</strong> Former competitor VP: qualification takes a decade of flawless deployment; nobody can replicate this quickly.</li>
+</ul>
+</div>
+<div class="card bear">
+<h3><i class="fas fa-arrow-down"></i> The Bear Case</h3>
+<ul>
+<li><strong>43% in challenged markets:</strong> Automotive + General Industrial structurally weak; 4% organic decline in FY25. EV transition shrinks addressable market.</li>
+<li><strong>Valuation full:</strong> At 15.4x 2026E P/E, stock is back to 10-year average. All self-help priced in (RBC's downgrade thesis).</li>
+<li><strong>Tariff indirect risk:</strong> HSBC cut estimates 4-6% on revenue, 11-15% on operating profit from US tariff supply chain disruption.</li>
+<li><strong>Energy cost trap:</strong> 10% of sales is energy. European gas spikes + carbon taxes compress margins. Surcharges have limits.</li>
+<li><strong>Customer frustration:</strong> Former customer explicitly tried to remove Bodycote for inflexibility on expedited orders.</li>
+<li><strong>Regional competition:</strong> Wallwork, Aalberts (acquired Paulo) gaining share in commoditized segments via price and agility.</li>
+<li><strong>Downside scenario:</strong> RBC models 390p in severe slowdown (trough 14x P/E on depressed earnings &mdash; a 40%+ drawdown).</li>
+</ul>
+</div>
+</div>
+
+<div class="card" style="margin-top:20px">
+<h3><i class="fas fa-question-circle" style="color:var(--accent3)"></i> Key Unanswered Questions</h3>
+<div class="grid2">
+<div>
+<ul>
+<li><strong>Valuation disconnect:</strong> Should Bodycote trade on A&D multiples or industrial multiples? SOTP vs. historical P/E debate is unresolved.</li>
+<li><strong>Can margins truly reach 20% by 2028?</strong> Requires flawless execution of restructuring AND operational leverage exceeding 30%.</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><strong>Energy surcharge elasticity:</strong> How much can be passed on before volume is lost to smaller competitors? Currently hedged for 2 quarters.</li>
+<li><strong>EV impact timeline:</strong> When does the ICE-to-EV shift materially reduce automotive heat treatment volumes?</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<!-- COMPETITORS -->
+<section class="section fade-in" id="competitors">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(239,68,68,0.15);color:var(--accent4)"><i class="fas fa-users"></i></div>
+<div><h2>Competitive Landscape</h2><p>Bodycote vs. peers in a highly fragmented market</p></div>
+</div>
+
+<div class="card">
+<h3>Peer Financial Comparison</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Company</th><th class="num">EV ($B)</th><th class="num">Revenue ($B)</th><th class="num">EBIT Margin</th><th class="num">ROIC</th><th>Focus</th></tr></thead>
+<tbody>
+<tr style="background:rgba(59,130,246,0.06)"><td><strong>Bodycote PLC</strong></td><td class="num">$1.65B</td><td class="num">$0.96B</td><td class="num" style="color:var(--accent2)">11.5%</td><td class="num" style="color:var(--accent2)">7.5%</td><td>Thermal processing (pure play)</td></tr>
+<tr><td>Aalberts NV</td><td class="num">$4.85B</td><td class="num">$3.41B</td><td class="num">8.4%</td><td class="num">5.5%</td><td>Diversified (building, industrial, semicon)</td></tr>
+<tr><td>OC Oerlikon</td><td class="num">$2.97B</td><td class="num">$1.89B</td><td class="num">1.1%</td><td class="num">1.3%</td><td>Surface solutions + equipment</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Competitive Positioning Matrix</h3>
+<div class="chart-container tall">
+<canvas id="competitorChart"></canvas>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3><i class="fas fa-trophy" style="color:var(--accent3)"></i> Where Bodycote Leads</h3>
+<ul>
+<li><strong>Scale:</strong> 165+ sites in 22 countries &mdash; unmatched global footprint for multi-local service</li>
+<li><strong>Certifications:</strong> ~50 Nadcap-certified sites &mdash; virtual monopoly in aerospace processing</li>
+<li><strong>Proprietary IP:</strong> S3P, HIP, Powdermet &mdash; processes no competitor can replicate</li>
+<li><strong>Financial firepower:</strong> 0.6x leverage + &pound;200m+ available for M&A</li>
+<li><strong>ESG edge:</strong> 60% fewer emissions vs. in-house; Bureau Veritas-validated calculators</li>
+</ul>
+</div>
+<div class="card">
+<h3><i class="fas fa-exclamation-triangle" style="color:var(--accent4)"></i> Where Bodycote Lags</h3>
+<ul>
+<li><strong>Customer service:</strong> Corporate rigidity hurts in price-sensitive commodity markets</li>
+<li><strong>Pricing flexibility:</strong> Nadcap overhead forces premium pricing that loses non-aerospace clients</li>
+<li><strong>Energy exposure:</strong> One of Europe's largest industrial energy consumers</li>
+<li><strong>Automotive reliance:</strong> 22% of revenue in structurally declining ICE market</li>
+<li><strong>Agility:</strong> Smaller rivals (Wallwork, Bluewater) win on speed and responsiveness</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- SUPPLY CHAIN -->
+<section class="section fade-in" id="supply-chain">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(245,158,11,0.15);color:var(--accent3)"><i class="fas fa-link"></i></div>
+<div><h2>Supply Chain Ecosystem</h2><p>Bodycote's upstream inputs and downstream customers</p></div>
+</div>
+
+<div class="card">
+<h3>Value Chain Position</h3>
+<div class="process-flow">
+<div class="process-step" style="border-color:var(--accent4)"><div class="step-title">UPSTREAM</div><div class="step-desc">Energy (10% of sales)<br>Labor (40% of sales)<br>Industrial gases<br>Metal powders</div></div>
+<div class="process-arrow"><i class="fas fa-arrow-right"></i></div>
+<div class="process-step" style="border-color:var(--accent);background:rgba(59,130,246,0.12);min-width:200px"><div class="step-title" style="color:#fff;font-size:0.9rem">BODYCOTE</div><div class="step-desc">Heat treat, HIP, S3P,<br>Surface coat, Kolsterise</div></div>
+<div class="process-arrow"><i class="fas fa-arrow-right"></i></div>
+<div class="process-step" style="border-color:var(--accent2)"><div class="step-title">DOWNSTREAM</div><div class="step-desc">A&D: 34% (Rolls, Safran)<br>Auto: 22%<br>GI: 22%<br>Energy: 10%<br>Med/Elec: 11%</div></div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3><i class="fas fa-arrow-up" style="color:var(--accent4)"></i> Key Supply Chain Risks</h3>
+<ul>
+<li><strong>Energy price volatility:</strong> European gas spikes directly hit margins; hedged for 2 quarters</li>
+<li><strong>Skilled labor shortage:</strong> Metallurgy talent is scarce; plant work is physically demanding</li>
+<li><strong>Industrial gas supply:</strong> Essential for atmospheric processing and S3P</li>
+<li><strong>Geopolitical disruption:</strong> Multi-local model hedges direct tariff risk but clients' supply chains can slow</li>
+</ul>
+</div>
+<div class="card">
+<h3><i class="fas fa-arrow-down" style="color:var(--accent2)"></i> Downstream Concentration Dynamics</h3>
+<div class="chart-container short">
+<canvas id="downstreamChart"></canvas>
+</div>
+</div>
+</div>
+</section>
+
+<!-- GLOBAL FOOTPRINT MAP -->
+<section class="section fade-in" id="global-footprint">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(59,130,246,0.15);color:var(--accent)"><i class="fas fa-globe-americas"></i></div>
+<div><h2>Global Operational Footprint</h2><p>165+ facilities across 22 countries &mdash; hover over regions for details</p></div>
+</div>
+
+<div class="card">
+<div class="map-container" id="mapContainer">
+<div class="map-tooltip" id="mapTooltip"></div>
+<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+<!-- Simplified world map background -->
+<defs>
+<radialGradient id="dotGlow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" style="stop-color:rgba(59,130,246,0.6)"/>
+<stop offset="100%" style="stop-color:rgba(59,130,246,0)"/>
+</radialGradient>
+</defs>
+<!-- World continents (simplified paths) -->
+<path d="M140,80 L280,75 L300,90 L310,120 L280,140 L250,130 L220,135 L200,150 L160,145 L140,120Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- North America -->
+<path d="M220,170 L260,165 L280,190 L290,230 L270,280 L240,300 L220,280 L210,240 L200,200Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- South America -->
+<path d="M420,75 L520,70 L560,80 L580,100 L570,130 L540,140 L500,135 L460,140 L430,130 L420,100Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- Europe -->
+<path d="M470,150 L560,145 L580,180 L560,230 L520,260 L480,250 L460,220 L450,180Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- Africa -->
+<path d="M600,70 L780,60 L820,90 L800,140 L760,170 L700,180 L650,160 L620,130 L600,100Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- Asia -->
+<path d="M780,250 L840,240 L860,270 L840,310 L800,310 L780,280Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- Australia -->
+
+<!-- FACILITY DOTS with glow effects -->
+<!-- USA -->
+<circle class="map-dot" cx="200" cy="110" r="14" fill="url(#dotGlow)" data-region="USA" data-revenue="260.8" data-facilities="60+" data-focus="A&D, Auto, Energy"/>
+<circle class="map-dot" cx="200" cy="110" r="5" fill="#3b82f6" data-region="USA" data-revenue="260.8" data-facilities="60+" data-focus="A&D, Auto, Energy"/>
+<!-- Mexico -->
+<circle class="map-dot" cx="180" cy="145" r="8" fill="url(#dotGlow)" data-region="Mexico" data-revenue="25.0" data-facilities="5+" data-focus="Automotive, new greenfield"/>
+<circle class="map-dot" cx="180" cy="145" r="3.5" fill="#3b82f6" data-region="Mexico" data-revenue="25.0" data-facilities="5+" data-focus="Automotive, new greenfield"/>
+<!-- UK -->
+<circle class="map-dot" cx="445" cy="88" r="11" fill="url(#dotGlow)" data-region="United Kingdom" data-revenue="65.2" data-facilities="15+" data-focus="A&D, HQ, GI"/>
+<circle class="map-dot" cx="445" cy="88" r="4.5" fill="#10b981" data-region="United Kingdom" data-revenue="65.2" data-facilities="15+" data-focus="A&D, HQ, GI"/>
+<!-- France -->
+<circle class="map-dot" cx="462" cy="102" r="12" fill="url(#dotGlow)" data-region="France" data-revenue="95.9" data-facilities="20+" data-focus="A&D, Auto (10 sites sold)"/>
+<circle class="map-dot" cx="462" cy="102" r="4.5" fill="#10b981" data-region="France" data-revenue="95.9" data-facilities="20+" data-focus="A&D, Auto (10 sites sold)"/>
+<!-- Germany -->
+<circle class="map-dot" cx="488" cy="92" r="11" fill="url(#dotGlow)" data-region="Germany" data-revenue="69.9" data-facilities="12+" data-focus="Auto, GI, Defence"/>
+<circle class="map-dot" cx="488" cy="92" r="4.5" fill="#10b981" data-region="Germany" data-revenue="69.9" data-facilities="12+" data-focus="Auto, GI, Defence"/>
+<!-- Sweden -->
+<circle class="map-dot" cx="498" cy="72" r="10" fill="url(#dotGlow)" data-region="Sweden" data-revenue="45.1" data-facilities="10+" data-focus="Auto, GI, Energy"/>
+<circle class="map-dot" cx="498" cy="72" r="4" fill="#10b981" data-region="Sweden" data-revenue="45.1" data-facilities="10+" data-focus="Auto, GI, Energy"/>
+<!-- Netherlands -->
+<circle class="map-dot" cx="472" cy="90" r="9" fill="url(#dotGlow)" data-region="Netherlands" data-revenue="31.3" data-facilities="8+" data-focus="Auto, GI, S3P"/>
+<circle class="map-dot" cx="472" cy="90" r="3.5" fill="#10b981" data-region="Netherlands" data-revenue="31.3" data-facilities="8+" data-focus="Auto, GI, S3P"/>
+<!-- Eastern Europe (Czech, Poland, Hungary) -->
+<circle class="map-dot" cx="510" cy="95" r="8" fill="url(#dotGlow)" data-region="Eastern Europe" data-revenue="~20" data-facilities="5+" data-focus="Auto, EV supply chain"/>
+<circle class="map-dot" cx="510" cy="95" r="3" fill="#f59e0b" data-region="Eastern Europe" data-revenue="~20" data-facilities="5+" data-focus="Auto, EV supply chain"/>
+<!-- China -->
+<circle class="map-dot" cx="740" cy="120" r="8" fill="url(#dotGlow)" data-region="China" data-revenue="~15" data-facilities="3+" data-focus="Auto, new greenfield"/>
+<circle class="map-dot" cx="740" cy="120" r="3" fill="#f59e0b" data-region="China" data-revenue="~15" data-facilities="3+" data-focus="Auto, new greenfield"/>
+<!-- South Korea -->
+<circle class="map-dot" cx="770" cy="110" r="7" fill="url(#dotGlow)" data-region="South Korea" data-revenue="New" data-facilities="1 (greenfield)" data-focus="S3P facility ($10m investment)"/>
+<circle class="map-dot" cx="770" cy="110" r="3" fill="#ef4444" data-region="South Korea" data-revenue="New" data-facilities="1 (greenfield)" data-focus="S3P facility ($10m investment)"/>
+<!-- Japan -->
+<circle class="map-dot" cx="800" cy="105" r="7" fill="url(#dotGlow)" data-region="Japan" data-revenue="~10" data-facilities="2+" data-focus="Auto, GI"/>
+<circle class="map-dot" cx="800" cy="105" r="3" fill="#f59e0b" data-region="Japan" data-revenue="~10" data-facilities="2+" data-focus="Auto, GI"/>
+<!-- Middle East -->
+<circle class="map-dot" cx="580" cy="150" r="6" fill="url(#dotGlow)" data-region="Middle East" data-revenue="~5" data-facilities="1-2" data-focus="Energy, Oil & Gas"/>
+<circle class="map-dot" cx="580" cy="150" r="2.5" fill="#f59e0b" data-region="Middle East" data-revenue="~5" data-facilities="1-2" data-focus="Energy, Oil & Gas"/>
+
+<!-- LEGEND -->
+<text x="50" y="390" fill="#94a3b8" font-size="10" font-family="sans-serif">Revenue Size:</text>
+<circle cx="60" cy="405" r="5" fill="#3b82f6"/><text x="70" y="409" fill="#94a3b8" font-size="9" font-family="sans-serif">Major (&gt;&pound;50m)</text>
+<circle cx="160" cy="405" r="4" fill="#10b981"/><text x="168" y="409" fill="#94a3b8" font-size="9" font-family="sans-serif">Mid (&pound;25-50m)</text>
+<circle cx="260" cy="405" r="3" fill="#f59e0b"/><text x="268" y="409" fill="#94a3b8" font-size="9" font-family="sans-serif">Emerging</text>
+<circle cx="340" cy="405" r="3" fill="#ef4444"/><text x="348" y="409" fill="#94a3b8" font-size="9" font-family="sans-serif">New Investment</text>
+</svg>
+</div>
+</div>
+
+<div class="card">
+<h3>Revenue by Country (&pound;m, FY25)</h3>
+<div class="chart-container">
+<canvas id="countryRevenueChart"></canvas>
+</div>
+</div>
+</section>
+
+<!-- SWOT -->
+<section class="section fade-in" id="risks">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(239,68,68,0.15);color:var(--accent4)"><i class="fas fa-exclamation-circle"></i></div>
+<div><h2>SWOT Analysis &amp; Key Risks</h2><p>Comprehensive assessment of strengths, weaknesses, opportunities, and threats</p></div>
+</div>
+
+<div class="swot-grid">
+<div class="swot-cell swot-s card">
+<h4><i class="fas fa-check-circle"></i> STRENGTHS</h4>
+<ul>
+<li>World's largest thermal processing network (165+ sites, 22 countries)</li>
+<li>~50 Nadcap-certified facilities &mdash; nearest competitor has &lt;20</li>
+<li>Proprietary IP (S3P, HIP, Powdermet) that cannot be replicated</li>
+<li>Fortress balance sheet (0.6x leverage, &pound;156m headroom)</li>
+<li>38-year unbroken dividend track record</li>
+<li>60% fewer emissions vs. in-house &mdash; a commercial differentiator</li>
+</ul>
+</div>
+<div class="swot-cell swot-w card">
+<h4><i class="fas fa-times-circle"></i> WEAKNESSES</h4>
+<ul>
+<li>43% revenue from challenged Auto + GI markets (FY25: -4% organic)</li>
+<li>Rigid corporate pricing loses price-sensitive non-aerospace clients</li>
+<li>Customer service complaints &mdash; inflexibility on expedited orders</li>
+<li>High energy intensity (10% of sales); European gas price exposure</li>
+<li>Labor is 40% of costs &mdash; wage inflation pressure and talent scarcity</li>
+<li>FX impact: 40% EUR, 36% USD exposure creates translation risk</li>
+</ul>
+</div>
+<div class="swot-cell swot-o card">
+<h4><i class="fas fa-arrow-circle-up"></i> OPPORTUNITIES</h4>
+<ul>
+<li>80% of heat treatment still in-house &mdash; massive outsourcing runway</li>
+<li>A&D super-cycle: 14% organic growth in H2 2025, structural multi-year tailwind</li>
+<li>IGT renaissance from data center power demand (Siemens Energy, GE Vernova)</li>
+<li>50 M&A targets in pipeline (&pound;10-50m) at accretive multiples</li>
+<li>Decarbonization drives corporate outsourcing for Scope 3 reduction</li>
+<li>US onshoring/reshoring benefits multi-local model</li>
+</ul>
+</div>
+<div class="swot-cell swot-t card">
+<h4><i class="fas fa-exclamation-triangle"></i> THREATS</h4>
+<ul>
+<li>EV transition reduces heat-treated ICE components long-term</li>
+<li>Indirect tariff impact: HSBC cut estimates 4-6% revenue, 11-15% EBIT</li>
+<li>Regional competitors (Wallwork, Aalberts) gaining share in commodity segments</li>
+<li>Vertical integration risk: large OEMs may insource if volumes justify it</li>
+<li>Macro slowdown: severe case = 390p valuation (40%+ downside from peak)</li>
+<li>Aerospace supply chain bottlenecks could slow A&D growth realization</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- CATALYSTS TIMELINE -->
+<section class="section fade-in" id="catalysts">
+<div class="section-head">
+<div class="section-icon" style="background:rgba(139,92,246,0.15);color:var(--accent5)"><i class="fas fa-calendar-alt"></i></div>
+<div><h2>Upcoming Catalysts &amp; Timeline</h2><p>Key events and milestones to watch</p></div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3><i class="fas fa-clock" style="color:var(--accent)"></i> Near-Term Catalysts (2026)</h3>
+<div class="timeline">
+<div class="timeline-item"><div class="tl-date">Q2 2026</div><div class="tl-text">First tranche (&pound;40m) of share buyback execution via Barclays</div></div>
+<div class="timeline-item"><div class="tl-date">H1 2026</div><div class="tl-text">85% of 21 non-core site closures completed</div></div>
+<div class="timeline-item"><div class="tl-date">Mid-2026</div><div class="tl-text">South Korea S3P greenfield facility commissioning</div></div>
+<div class="timeline-item"><div class="tl-date">Jul 2026</div><div class="tl-text">H1 2026 interim results &mdash; first read on new fiscal year momentum</div></div>
+<div class="timeline-item"><div class="tl-date">Sep 2026</div><div class="tl-text">RCF extension option deadline (to 2031)</div></div>
+<div class="timeline-item"><div class="tl-date">H2 2026</div><div class="tl-text">Ohio + California A&D site upgrades completion ($25m)</div></div>
+</div>
+</div>
+<div class="card">
+<h3><i class="fas fa-road" style="color:var(--accent5)"></i> Medium-Term Milestones (2027-28)</h3>
+<div class="timeline">
+<div class="timeline-item"><div class="tl-date">Mid-2027</div><div class="tl-text">&pound;15m run-rate Optimise savings fully realized</div></div>
+<div class="timeline-item"><div class="tl-date">Late 2027</div><div class="tl-text">&pound;80m buyback program completion</div></div>
+<div class="timeline-item"><div class="tl-date">2028</div><div class="tl-text">20% operating margin target date</div></div>
+<div class="timeline-item"><div class="tl-date">2028</div><div class="tl-text">Specialist Technologies target: 35-40% of portfolio (from 26% in 2023)</div></div>
+<div class="timeline-item"><div class="tl-date">2028</div><div class="tl-text">HEAT program: +100bps margin uplift fully embedded</div></div>
+<div class="timeline-item"><div class="tl-date">Ongoing</div><div class="tl-text">M&A pipeline execution (~50 targets, &pound;10-50m each)</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<div style="text-align:center;padding:40px 24px;color:var(--text2);font-size:0.75rem;border-top:1px solid var(--border)">
+<p>Bodycote (BOY LN) First Principles Research Dashboard</p>
+<p style="margin-top:4px">Sources: AlphaSense Research (Apr 2026), JPMorgan Cazenove (Mar 2026), Deutsche Bank, Jefferies, HSBC, RBC Capital Markets</p>
+<p style="margin-top:4px">Built for research purposes only. Not investment advice.</p>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+// ============= ANIMATED COUNTERS =============
+const counters=document.querySelectorAll('.counter');
+const observerCounter=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){animateCounter(e.target);observerCounter.unobserve(e.target)}})},{threshold:0.5});
+counters.forEach(c=>observerCounter.observe(c));
+function animateCounter(el){const target=parseFloat(el.dataset.target);const decimals=parseInt(el.dataset.decimals)||0;const duration=1500;const start=performance.now();const step=ts=>{const progress=Math.min((ts-start)/duration,1);const eased=1-Math.pow(1-progress,3);el.textContent=(target*eased).toFixed(decimals);if(progress<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+// ============= FADE IN OBSERVER =============
+const fadeObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}})},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>fadeObs.observe(el));
+
+// ============= NAV ACTIVE STATE =============
+const sections=document.querySelectorAll('section[id]');
+const navLinks=document.querySelectorAll('.nav-link');
+window.addEventListener('scroll',()=>{let current='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)current=s.id});navLinks.forEach(l=>{l.classList.remove('active');if(l.getAttribute('href')==='#'+current)l.classList.add('active')})});
+
+// ============= TABS =============
+function showTab(id,btn){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active')}
+
+// ============= ACCORDION =============
+document.querySelectorAll('.acc-header').forEach(h=>{h.addEventListener('click',()=>{h.parentElement.classList.toggle('open')})});
+
+// ============= MAP TOOLTIPS =============
+const mapDots=document.querySelectorAll('.map-dot[data-region]');
+const tooltip=document.getElementById('mapTooltip');
+const mapContainer=document.getElementById('mapContainer');
+mapDots.forEach(dot=>{
+dot.addEventListener('mouseenter',e=>{
+const r=dot.dataset.region;const rev=dot.dataset.revenue;const fac=dot.dataset.facilities;const foc=dot.dataset.focus;
+tooltip.innerHTML=`<strong>${r}</strong><br>Revenue: &pound;${rev}m<br>Facilities: ${fac}<br>Focus: ${foc}`;
+tooltip.classList.add('show');
+});
+dot.addEventListener('mousemove',e=>{
+const rect=mapContainer.getBoundingClientRect();
+tooltip.style.left=(e.clientX-rect.left+15)+'px';
+tooltip.style.top=(e.clientY-rect.top-10)+'px';
+});
+dot.addEventListener('mouseleave',()=>{tooltip.classList.remove('show')});
+});
+
+// ============= CHART DEFAULTS =============
+Chart.defaults.color='#94a3b8';
+Chart.defaults.borderColor='#1e293b';
+Chart.defaults.font.family="'Inter',sans-serif";
+Chart.defaults.font.size=11;
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.plugins.legend.labels.pointStyleWidth=8;
+
+// ============= DIVISION PIE =============
+new Chart(document.getElementById('divisionChart'),{type:'doughnut',data:{labels:['Specialist Technologies (26%)','Precision Heat Treatment (67%)','Non-Core (7%)'],datasets:[{data:[26,67,7],backgroundColor:['#3b82f6','#10b981','#6b7280'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:12}}}}});
+
+// ============= END MARKET PIE =============
+new Chart(document.getElementById('endMarketChart'),{type:'doughnut',data:{labels:['Aerospace & Defence (34%)','Automotive (22%)','General Industrial (22%)','Energy (10%)','Consumer/Medical (11%)'],datasets:[{data:[34,22,22,10,11],backgroundColor:['#3b82f6','#f59e0b','#6b7280','#ef4444','#8b5cf6'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:10,font:{size:10}}}}}});
+
+// ============= GEO BAR CHART =============
+new Chart(document.getElementById('geoChart'),{type:'bar',data:{labels:['USA','France','Germany','UK','Sweden','Netherlands','Mexico','Other'],datasets:[{label:'Revenue (GBPm)',data:[260.8,95.9,69.9,65.2,45.1,31.3,25.0,133.8],backgroundColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4','#ec4899','#ef4444','#6b7280'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e293b'},ticks:{callback:v=>'£'+v+'m'}},y:{grid:{display:false}}}}});
+
+// ============= MOAT RADAR =============
+new Chart(document.getElementById('moatRadar'),{type:'radar',data:{labels:['Switching Costs','Proprietary IP','Scale Advantage','ESG/Cost Edge','Capital Intensity','Certification Barriers'],datasets:[{label:'Bodycote',data:[92,88,85,80,90,95],backgroundColor:'rgba(59,130,246,0.15)',borderColor:'#3b82f6',pointBackgroundColor:'#3b82f6',pointRadius:4},{label:'Aalberts',data:[40,35,55,45,30,35],backgroundColor:'rgba(245,158,11,0.1)',borderColor:'#f59e0b',pointBackgroundColor:'#f59e0b',pointRadius:3},{label:'Oerlikon',data:[50,60,50,40,55,40],backgroundColor:'rgba(239,68,68,0.1)',borderColor:'#ef4444',pointBackgroundColor:'#ef4444',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{beginAtZero:true,max:100,grid:{color:'#1e293b'},pointLabels:{font:{size:11}},ticks:{stepSize:25,display:false}}},plugins:{legend:{position:'bottom'}}}});
+
+// ============= MARGIN BRIDGE (WATERFALL) =============
+new Chart(document.getElementById('marginBridgeChart'),{type:'bar',data:{labels:['FY25 Actual','Optimise Savings','HEAT Program','Mix Shift (A&D)','Volume Leverage','FY28 Target'],datasets:[{label:'Margin %',data:[15.7,1.5,1.0,1.0,0.8,20.0],backgroundColor:['#3b82f6','#10b981','#10b981','#10b981','#10b981','#8b5cf6'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y.toFixed(1)+'%'}}},scales:{y:{min:14,max:22,ticks:{callback:v=>v+'%'},grid:{color:'#1e293b'}},x:{grid:{display:false}}}}});
+
+// ============= REVENUE CHART =============
+new Chart(document.getElementById('revenueChart'),{type:'bar',data:{labels:['FY18','FY19','FY20','FY21','FY22','FY23','FY24','FY25','FY26E','FY27E','FY28E'],datasets:[{label:'Revenue (GBPm)',data:[729,720,598,616,744,803,757,727,720,741,767],backgroundColor:ctx=>ctx.index>=8?'rgba(59,130,246,0.4)':'rgba(16,185,129,0.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'£'+v+'m'},grid:{color:'#1e293b'}},x:{grid:{display:false}}}}});
+
+// ============= END MARKET TREND =============
+new Chart(document.getElementById('endMarketTrendChart'),{type:'line',data:{labels:['FY20','FY21','FY22','FY23','FY24','FY25'],datasets:[{label:'A&D',data:[249,246,313,356,188*2,247],borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.1)',fill:true,tension:0.3},{label:'Automotive',data:[174,185,215,224,164,160],borderColor:'#f59e0b',tension:0.3},{label:'General Industrial',data:[175,185,216,224,162,160],borderColor:'#6b7280',tension:0.3},{label:'Energy',data:[45,50,55,60,73,73],borderColor:'#ef4444',tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>'£'+v+'m'},grid:{color:'#1e293b'}},x:{grid:{display:false}}}}});
+
+// ============= EBITA MARGIN CHART =============
+new Chart(document.getElementById('ebitaMarginChart'),{type:'line',data:{labels:['FY18','FY19','FY20','FY21','FY22','FY23','FY24','FY25','FY26E','FY27E','FY28E'],datasets:[{label:'Adj. EBITA Margin',data:[16.8,16.5,12.6,14.2,16.2,15.9,17.0,15.7,16.9,18.1,18.4],borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.1)',fill:true,tension:0.3,pointRadius:5,pointBackgroundColor:'#3b82f6'},{label:'20% Target',data:[20,20,20,20,20,20,20,20,20,20,20],borderColor:'rgba(239,68,68,0.4)',borderDash:[5,5],pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{min:10,max:22,ticks:{callback:v=>v+'%'},grid:{color:'#1e293b'}},x:{grid:{display:false}}}}});
+
+// ============= DIVISIONAL MARGINS =============
+new Chart(document.getElementById('divMarginChart'),{type:'bar',data:{labels:['FY23','FY24','FY25','FY26E','FY27E','FY28E'],datasets:[{label:'Specialist Tech',data:[26.5,27.5,27.1,27.5,27.7,28.0],backgroundColor:'rgba(59,130,246,0.7)',borderRadius:4},{label:'Precision Heat',data:[16.8,17.5,16.0,17.3,18.2,18.3],backgroundColor:'rgba(16,185,129,0.7)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{min:14,max:30,ticks:{callback:v=>v+'%'},grid:{color:'#1e293b'}},x:{grid:{display:false}}}}});
+
+// ============= CASH FLOW =============
+new Chart(document.getElementById('cashFlowChart'),{type:'bar',data:{labels:['FY21','FY22','FY23','FY24','FY25','FY26E','FY27E','FY28E'],datasets:[{label:'Operating Cash Flow',data:[165,185,171,173,171,185,208,216],backgroundColor:'rgba(59,130,246,0.6)',borderRadius:4},{label:'Capex',data:[-55,-70,-74,-70,-77,-86,-85,-84],backgroundColor:'rgba(239,68,68,0.5)',borderRadius:4},{label:'Free Cash Flow',data:[110,112,119,90,77,76,89,92],type:'line',borderColor:'#10b981',backgroundColor:'transparent',pointRadius:5,pointBackgroundColor:'#10b981',tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>'£'+v+'m'},grid:{color:'#1e293b'}},x:{grid:{display:false}}}}});
+
+// ============= CAPITAL ALLOCATION =============
+new Chart(document.getElementById('capAllocChart'),{type:'doughnut',data:{labels:['Capex (£77m)','Dividends (£41m)','Buybacks (£58m)','Debt Reduction'],datasets:[{data:[77,41,58,10],backgroundColor:['#3b82f6','#10b981','#8b5cf6','#6b7280'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:10}}}}});
+
+// ============= LEVERAGE =============
+new Chart(document.getElementById('leverageChart'),{type:'bar',data:{labels:['FY21','FY22','FY23','FY24','FY25','FY26E','FY27E','FY28E'],datasets:[{label:'Net Debt (GBPm)',data:[15,20,52,132,166,215,221,195],backgroundColor:'rgba(245,158,11,0.5)',borderRadius:4,yAxisID:'y'},{label:'Net Debt/EBITDA',data:[0.1,0.1,0.3,0.6,0.9,1.1,1.1,0.9],type:'line',borderColor:'#ef4444',pointBackgroundColor:'#ef4444',pointRadius:5,yAxisID:'y1',tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>'£'+v+'m'},grid:{color:'#1e293b'}},y1:{position:'right',min:0,max:1.8,ticks:{callback:v=>v.toFixed(1)+'x'},grid:{display:false}},x:{grid:{display:false}}}}});
+
+// ============= VALUATION MULTIPLES =============
+new Chart(document.getElementById('valuationChart'),{type:'bar',data:{labels:['FY23A','FY24A','FY25A','FY26E','FY27E','FY28E'],datasets:[{label:'EV/EBITDA',data:[5.6,6.0,6.8,6.7,6.3,6.0],backgroundColor:'rgba(59,130,246,0.6)',borderRadius:4},{label:'P/E',data:[13.7,13.7,14.9,13.5,11.9,11.1],backgroundColor:'rgba(139,92,246,0.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>v+'x'},grid:{color:'#1e293b'}},x:{grid:{display:false}}}}});
+
+// ============= PRICE TARGETS =============
+new Chart(document.getElementById('priceTargetChart'),{type:'bar',data:{labels:['Jefferies','Deutsche Bank','RBC','JPMorgan','HSBC','Current Price'],datasets:[{label:'Price Target (p)',data:[920,835,775,700,630,661],backgroundColor:['rgba(16,185,129,0.7)','rgba(16,185,129,0.7)','rgba(245,158,11,0.7)','rgba(245,158,11,0.7)','rgba(239,68,68,0.7)','rgba(59,130,246,0.9)'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.x+'p'}}},scales:{x:{ticks:{callback:v=>v+'p'},grid:{color:'#1e293b'},min:500},y:{grid:{display:false}}}}});
+
+// ============= COMPETITOR SCATTER =============
+new Chart(document.getElementById('competitorChart'),{type:'bubble',data:{datasets:[{label:'Bodycote',data:[{x:11.5,y:7.5,r:18}],backgroundColor:'rgba(59,130,246,0.6)',borderColor:'#3b82f6'},{label:'Aalberts',data:[{x:8.4,y:5.5,r:25}],backgroundColor:'rgba(245,158,11,0.4)',borderColor:'#f59e0b'},{label:'Oerlikon',data:[{x:1.1,y:1.3,r:22}],backgroundColor:'rgba(239,68,68,0.4)',borderColor:'#ef4444'},{label:'Private Players (est.)',data:[{x:6,y:4,r:10}],backgroundColor:'rgba(107,114,128,0.4)',borderColor:'#6b7280'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: EBIT Margin ${ctx.parsed.x}%, ROIC ${ctx.parsed.y}%`}}},scales:{x:{title:{display:true,text:'EBIT Margin (%)',color:'#94a3b8'},grid:{color:'#1e293b'}},y:{title:{display:true,text:'ROIC (%)',color:'#94a3b8'},grid:{color:'#1e293b'}}}}});
+
+// ============= DOWNSTREAM DOUGHNUT =============
+new Chart(document.getElementById('downstreamChart'),{type:'doughnut',data:{labels:['A&D (Rolls, Safran, P&W)','Automotive OEMs','General Industrial','Energy/IGT (Siemens, GE)','Medical/Electronics'],datasets:[{data:[34,22,22,10,11],backgroundColor:['#3b82f6','#f59e0b','#6b7280','#ef4444','#8b5cf6'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}}}});
+
+// ============= COUNTRY REVENUE BAR =============
+new Chart(document.getElementById('countryRevenueChart'),{type:'bar',data:{labels:['USA','France','Germany','UK','Sweden','Netherlands','Mexico','Other Europe','Asia/RoW'],datasets:[{label:'Revenue (GBPm)',data:[260.8,95.9,69.9,65.2,45.1,31.3,25.0,80,54],backgroundColor:ctx=>{const colors=['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4','#ec4899','#ef4444','#6b7280','#f59e0b'];return colors[ctx.dataIndex]},borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'£'+v+'m'},grid:{color:'#1e293b'}},x:{grid:{display:false}}}}});
+</script>
+
+</body>
+</html>
