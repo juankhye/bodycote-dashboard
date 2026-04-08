@@ -736,71 +736,102 @@ new TradingView.widget({"autosize":true,"symbol":"LSE:BOY","interval":"D","timez
 <div><h2>Global Operational Footprint</h2><p>165+ facilities across 22 countries &mdash; hover over regions for details</p></div>
 </div>
 
-<div class="card">
-<div class="map-container" id="mapContainer">
-<div class="map-tooltip" id="mapTooltip"></div>
-<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
-<!-- Simplified world map background -->
-<defs>
-<radialGradient id="dotGlow" cx="50%" cy="50%" r="50%">
-<stop offset="0%" style="stop-color:rgba(59,130,246,0.6)"/>
-<stop offset="100%" style="stop-color:rgba(59,130,246,0)"/>
-</radialGradient>
-</defs>
-<!-- World continents (simplified paths) -->
-<path d="M140,80 L280,75 L300,90 L310,120 L280,140 L250,130 L220,135 L200,150 L160,145 L140,120Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- North America -->
-<path d="M220,170 L260,165 L280,190 L290,230 L270,280 L240,300 L220,280 L210,240 L200,200Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- South America -->
-<path d="M420,75 L520,70 L560,80 L580,100 L570,130 L540,140 L500,135 L460,140 L430,130 L420,100Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- Europe -->
-<path d="M470,150 L560,145 L580,180 L560,230 L520,260 L480,250 L460,220 L450,180Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- Africa -->
-<path d="M600,70 L780,60 L820,90 L800,140 L760,170 L700,180 L650,160 L620,130 L600,100Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- Asia -->
-<path d="M780,250 L840,240 L860,270 L840,310 L800,310 L780,280Z" fill="#1a2236" stroke="#2d3a50" stroke-width="0.5"/><!-- Australia -->
-
-<!-- FACILITY DOTS with glow effects -->
-<!-- USA -->
-<circle class="map-dot" cx="200" cy="110" r="14" fill="url(#dotGlow)" data-region="USA" data-revenue="260.8" data-facilities="60+" data-focus="A&D, Auto, Energy"/>
-<circle class="map-dot" cx="200" cy="110" r="5" fill="#3b82f6" data-region="USA" data-revenue="260.8" data-facilities="60+" data-focus="A&D, Auto, Energy"/>
-<!-- Mexico -->
-<circle class="map-dot" cx="180" cy="145" r="8" fill="url(#dotGlow)" data-region="Mexico" data-revenue="25.0" data-facilities="5+" data-focus="Automotive, new greenfield"/>
-<circle class="map-dot" cx="180" cy="145" r="3.5" fill="#3b82f6" data-region="Mexico" data-revenue="25.0" data-facilities="5+" data-focus="Automotive, new greenfield"/>
-<!-- UK -->
-<circle class="map-dot" cx="445" cy="88" r="11" fill="url(#dotGlow)" data-region="United Kingdom" data-revenue="65.2" data-facilities="15+" data-focus="A&D, HQ, GI"/>
-<circle class="map-dot" cx="445" cy="88" r="4.5" fill="#10b981" data-region="United Kingdom" data-revenue="65.2" data-facilities="15+" data-focus="A&D, HQ, GI"/>
-<!-- France -->
-<circle class="map-dot" cx="462" cy="102" r="12" fill="url(#dotGlow)" data-region="France" data-revenue="95.9" data-facilities="20+" data-focus="A&D, Auto (10 sites sold)"/>
-<circle class="map-dot" cx="462" cy="102" r="4.5" fill="#10b981" data-region="France" data-revenue="95.9" data-facilities="20+" data-focus="A&D, Auto (10 sites sold)"/>
-<!-- Germany -->
-<circle class="map-dot" cx="488" cy="92" r="11" fill="url(#dotGlow)" data-region="Germany" data-revenue="69.9" data-facilities="12+" data-focus="Auto, GI, Defence"/>
-<circle class="map-dot" cx="488" cy="92" r="4.5" fill="#10b981" data-region="Germany" data-revenue="69.9" data-facilities="12+" data-focus="Auto, GI, Defence"/>
-<!-- Sweden -->
-<circle class="map-dot" cx="498" cy="72" r="10" fill="url(#dotGlow)" data-region="Sweden" data-revenue="45.1" data-facilities="10+" data-focus="Auto, GI, Energy"/>
-<circle class="map-dot" cx="498" cy="72" r="4" fill="#10b981" data-region="Sweden" data-revenue="45.1" data-facilities="10+" data-focus="Auto, GI, Energy"/>
-<!-- Netherlands -->
-<circle class="map-dot" cx="472" cy="90" r="9" fill="url(#dotGlow)" data-region="Netherlands" data-revenue="31.3" data-facilities="8+" data-focus="Auto, GI, S3P"/>
-<circle class="map-dot" cx="472" cy="90" r="3.5" fill="#10b981" data-region="Netherlands" data-revenue="31.3" data-facilities="8+" data-focus="Auto, GI, S3P"/>
-<!-- Eastern Europe (Czech, Poland, Hungary) -->
-<circle class="map-dot" cx="510" cy="95" r="8" fill="url(#dotGlow)" data-region="Eastern Europe" data-revenue="~20" data-facilities="5+" data-focus="Auto, EV supply chain"/>
-<circle class="map-dot" cx="510" cy="95" r="3" fill="#f59e0b" data-region="Eastern Europe" data-revenue="~20" data-facilities="5+" data-focus="Auto, EV supply chain"/>
-<!-- China -->
-<circle class="map-dot" cx="740" cy="120" r="8" fill="url(#dotGlow)" data-region="China" data-revenue="~15" data-facilities="3+" data-focus="Auto, new greenfield"/>
-<circle class="map-dot" cx="740" cy="120" r="3" fill="#f59e0b" data-region="China" data-revenue="~15" data-facilities="3+" data-focus="Auto, new greenfield"/>
-<!-- South Korea -->
-<circle class="map-dot" cx="770" cy="110" r="7" fill="url(#dotGlow)" data-region="South Korea" data-revenue="New" data-facilities="1 (greenfield)" data-focus="S3P facility ($10m investment)"/>
-<circle class="map-dot" cx="770" cy="110" r="3" fill="#ef4444" data-region="South Korea" data-revenue="New" data-facilities="1 (greenfield)" data-focus="S3P facility ($10m investment)"/>
-<!-- Japan -->
-<circle class="map-dot" cx="800" cy="105" r="7" fill="url(#dotGlow)" data-region="Japan" data-revenue="~10" data-facilities="2+" data-focus="Auto, GI"/>
-<circle class="map-dot" cx="800" cy="105" r="3" fill="#f59e0b" data-region="Japan" data-revenue="~10" data-facilities="2+" data-focus="Auto, GI"/>
-<!-- Middle East -->
-<circle class="map-dot" cx="580" cy="150" r="6" fill="url(#dotGlow)" data-region="Middle East" data-revenue="~5" data-facilities="1-2" data-focus="Energy, Oil & Gas"/>
-<circle class="map-dot" cx="580" cy="150" r="2.5" fill="#f59e0b" data-region="Middle East" data-revenue="~5" data-facilities="1-2" data-focus="Energy, Oil & Gas"/>
-
-<!-- LEGEND -->
-<text x="50" y="390" fill="#94a3b8" font-size="10" font-family="sans-serif">Revenue Size:</text>
-<circle cx="60" cy="405" r="5" fill="#3b82f6"/><text x="70" y="409" fill="#94a3b8" font-size="9" font-family="sans-serif">Major (&gt;&pound;50m)</text>
-<circle cx="160" cy="405" r="4" fill="#10b981"/><text x="168" y="409" fill="#94a3b8" font-size="9" font-family="sans-serif">Mid (&pound;25-50m)</text>
-<circle cx="260" cy="405" r="3" fill="#f59e0b"/><text x="268" y="409" fill="#94a3b8" font-size="9" font-family="sans-serif">Emerging</text>
-<circle cx="340" cy="405" r="3" fill="#ef4444"/><text x="348" y="409" fill="#94a3b8" font-size="9" font-family="sans-serif">New Investment</text>
-</svg>
+<div class="card" style="padding:0;overflow:hidden">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+#leafletMap{height:520px;width:100%;background:#0d1525;border-radius:14px}
+.leaflet-popup-content-wrapper{background:#1a2236;color:#e2e8f0;border:1px solid #3b82f6;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+.leaflet-popup-tip{background:#1a2236;border:1px solid #3b82f6}
+.leaflet-popup-content{margin:10px 14px;font-family:'Inter',sans-serif;font-size:13px;line-height:1.6}
+.leaflet-popup-content strong{color:#3b82f6}
+.leaflet-popup-content .pop-rev{color:#10b981;font-weight:700;font-size:15px}
+.leaflet-popup-content .pop-label{color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+.leaflet-popup-close-button{color:#94a3b8!important}
+.leaflet-control-zoom a{background:#1a2236!important;color:#e2e8f0!important;border-color:#1e293b!important}
+.leaflet-control-attribution{background:rgba(10,14,23,0.8)!important;color:#64748b!important;font-size:9px!important}
+.leaflet-control-attribution a{color:#64748b!important}
+.map-legend{position:absolute;bottom:28px;left:12px;z-index:800;background:rgba(17,24,39,0.92);border:1px solid #1e293b;border-radius:10px;padding:12px 16px;font-size:12px;color:#94a3b8;backdrop-filter:blur(8px)}
+.map-legend-row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.map-legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.pulse-ring{animation:pulseRing 2s ease-out infinite}
+@keyframes pulseRing{0%{opacity:0.6;r:8}100%{opacity:0;r:25}}
+</style>
+<div style="position:relative">
+<div id="leafletMap"></div>
+<div class="map-legend">
+<div style="font-weight:700;margin-bottom:6px;color:#e2e8f0">Revenue Size</div>
+<div class="map-legend-row"><div class="map-legend-dot" style="background:#3b82f6"></div> Major (&gt;&pound;50m)</div>
+<div class="map-legend-row"><div class="map-legend-dot" style="background:#10b981"></div> Mid (&pound;25-50m)</div>
+<div class="map-legend-row"><div class="map-legend-dot" style="background:#f59e0b"></div> Emerging</div>
+<div class="map-legend-row"><div class="map-legend-dot" style="background:#ef4444"></div> New Investment</div>
 </div>
+</div>
+<script>
+(function(){
+const map=L.map('leafletMap',{center:[35,10],zoom:2.4,minZoom:2,maxZoom:6,zoomControl:true,attributionControl:true,scrollWheelZoom:true});
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nopoi/{z}/{x}/{y}{r}.png',{attribution:'&copy; <a href="https://carto.com/">CARTO</a>',subdomains:'abcd',maxZoom:19}).addTo(map);
+
+const locations=[
+{lat:39.8,lng:-98.5,name:'United States',revenue:'260.8',facilities:'60+',focus:'A&D, Automotive, Energy, Medical',color:'#3b82f6',r:18,cities:'Ohio, California, Rhode Island, Lake City'},
+{lat:23.6,lng:-102.5,name:'Mexico',revenue:'25.0',facilities:'5+',focus:'Automotive, new Monterrey greenfield',color:'#10b981',r:10,cities:'Monterrey (new)'},
+{lat:53.5,lng:-1.5,name:'United Kingdom',revenue:'65.2',facilities:'15+',focus:'A&D, GI, HQ (Macclesfield)',color:'#3b82f6',r:14,cities:'Macclesfield (HQ), various'},
+{lat:46.6,lng:2.2,name:'France',revenue:'95.9',facilities:'20+ (10 sold in 2025)',focus:'A&D, Automotive (10 legacy sites divested Nov 2025)',color:'#3b82f6',r:16,cities:'Multiple regions'},
+{lat:51.1,lng:10.4,name:'Germany',revenue:'69.9',facilities:'12+',focus:'Automotive, GI, expanding Defence pipeline',color:'#3b82f6',r:14,cities:'Multiple regions'},
+{lat:62.0,lng:15.0,name:'Sweden',revenue:'45.1',facilities:'10+',focus:'Automotive, GI, Energy',color:'#10b981',r:11,cities:'Multiple regions'},
+{lat:52.1,lng:5.3,name:'Netherlands',revenue:'31.3',facilities:'8+',focus:'Automotive, GI, S3P processes',color:'#10b981',r:10,cities:'Multiple regions'},
+{lat:50.0,lng:15.5,name:'Eastern Europe',revenue:'~20',facilities:'5+',focus:'Czech Rep, Poland, Hungary &mdash; Automotive, EV supply chain',color:'#f59e0b',r:8,cities:'Czech Republic, Poland, Hungary'},
+{lat:46.0,lng:8.5,name:'Switzerland',revenue:'~10',facilities:'2+',focus:'Specialist Technologies',color:'#f59e0b',r:7,cities:''},
+{lat:40.5,lng:-3.7,name:'Spain',revenue:'~8',facilities:'2+',focus:'Automotive, GI',color:'#f59e0b',r:6,cities:''},
+{lat:41.9,lng:12.5,name:'Italy',revenue:'~8',facilities:'2+',focus:'Automotive, Energy',color:'#f59e0b',r:6,cities:''},
+{lat:56.3,lng:10.0,name:'Denmark',revenue:'~5',facilities:'1-2',focus:'GI, Wind Energy',color:'#f59e0b',r:5,cities:''},
+{lat:35.9,lng:104.2,name:'China',revenue:'~15',facilities:'3+',focus:'Automotive, new greenfield capacity',color:'#f59e0b',r:8,cities:''},
+{lat:36.5,lng:127.8,name:'South Korea',revenue:'New',facilities:'1 (greenfield)',focus:'First S3P facility in Asia ($10m investment)',color:'#ef4444',r:7,cities:'New $10m greenfield'},
+{lat:36.2,lng:138.3,name:'Japan',revenue:'~10',facilities:'2+',focus:'Automotive, GI',color:'#f59e0b',r:7,cities:''},
+{lat:25.3,lng:51.2,name:'Middle East',revenue:'~5',facilities:'1-2',focus:'Energy, Oil & Gas (project delays in 2025)',color:'#f59e0b',r:5,cities:'UAE/Qatar region'},
+{lat:1.35,lng:103.8,name:'Singapore',revenue:'~3',facilities:'1',focus:'Regional hub, Surface Technology',color:'#f59e0b',r:4,cities:''},
+{lat:55.8,lng:37.6,name:'Russia/Turkey',revenue:'~5',facilities:'1-2',focus:'Energy, Industrial',color:'#f59e0b',r:5,cities:''},
+];
+
+locations.forEach(loc=>{
+const pulseColor=loc.color;
+const marker=L.circleMarker([loc.lat,loc.lng],{radius:loc.r,fillColor:loc.color,color:loc.color,weight:2,opacity:0.8,fillOpacity:0.5}).addTo(map);
+
+const glow=L.circleMarker([loc.lat,loc.lng],{radius:loc.r+8,fillColor:loc.color,color:'transparent',weight:0,fillOpacity:0.12}).addTo(map);
+
+const popup=`
+<div style="min-width:200px">
+<div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:6px">${loc.name}</div>
+<div class="pop-label">Revenue (FY25)</div>
+<div class="pop-rev">&pound;${loc.revenue}m</div>
+<div style="margin-top:8px">
+<div class="pop-label">Facilities</div>
+<div>${loc.facilities}</div>
+</div>
+<div style="margin-top:8px">
+<div class="pop-label">Focus Areas</div>
+<div style="font-size:12px">${loc.focus}</div>
+</div>
+${loc.cities?'<div style="margin-top:6px;font-size:11px;color:#64748b">'+loc.cities+'</div>':''}
+</div>`;
+
+marker.bindPopup(popup,{maxWidth:280,closeButton:true});
+marker.on('mouseover',function(){this.setStyle({fillOpacity:0.9,weight:3});glow.setStyle({fillOpacity:0.25})});
+marker.on('mouseout',function(){this.setStyle({fillOpacity:0.5,weight:2});glow.setStyle({fillOpacity:0.12})});
+});
+
+// Add connecting lines for major trade routes
+const routes=[
+[[53.5,-1.5],[39.8,-98.5]],
+[[53.5,-1.5],[46.6,2.2]],
+[[53.5,-1.5],[51.1,10.4]],
+[[39.8,-98.5],[23.6,-102.5]],
+[[51.1,10.4],[35.9,104.2]],
+[[53.5,-1.5],[36.5,127.8]],
+];
+routes.forEach(r=>{L.polyline(r,{color:'#3b82f6',weight:1,opacity:0.15,dashArray:'6,8'}).addTo(map)});
+})();
+</script>
 </div>
 
 <div class="card">
@@ -929,23 +960,7 @@ function showTab(id,btn){document.querySelectorAll('.tab-content').forEach(t=>t.
 // ============= ACCORDION =============
 document.querySelectorAll('.acc-header').forEach(h=>{h.addEventListener('click',()=>{h.parentElement.classList.toggle('open')})});
 
-// ============= MAP TOOLTIPS =============
-const mapDots=document.querySelectorAll('.map-dot[data-region]');
-const tooltip=document.getElementById('mapTooltip');
-const mapContainer=document.getElementById('mapContainer');
-mapDots.forEach(dot=>{
-dot.addEventListener('mouseenter',e=>{
-const r=dot.dataset.region;const rev=dot.dataset.revenue;const fac=dot.dataset.facilities;const foc=dot.dataset.focus;
-tooltip.innerHTML=`<strong>${r}</strong><br>Revenue: &pound;${rev}m<br>Facilities: ${fac}<br>Focus: ${foc}`;
-tooltip.classList.add('show');
-});
-dot.addEventListener('mousemove',e=>{
-const rect=mapContainer.getBoundingClientRect();
-tooltip.style.left=(e.clientX-rect.left+15)+'px';
-tooltip.style.top=(e.clientY-rect.top-10)+'px';
-});
-dot.addEventListener('mouseleave',()=>{tooltip.classList.remove('show')});
-});
+// ============= MAP (handled by Leaflet inline script) =============
 
 // ============= CHART DEFAULTS =============
 Chart.defaults.color='#94a3b8';
