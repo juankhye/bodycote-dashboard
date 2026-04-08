@@ -751,6 +751,8 @@ new TradingView.widget({"autosize":true,"symbol":"LSE:BOY","interval":"D","timez
 .leaflet-control-zoom a{background:#1a2236!important;color:#e2e8f0!important;border-color:#1e293b!important}
 .leaflet-control-attribution{background:rgba(10,14,23,0.8)!important;color:#64748b!important;font-size:9px!important}
 .leaflet-control-attribution a{color:#64748b!important}
+.country-label{background:none!important;border:none!important;box-shadow:none!important;color:#94a3b8!important;font-size:10px!important;font-weight:600!important;font-family:'Inter',sans-serif!important;text-shadow:0 1px 4px rgba(0,0,0,0.8),0 0 8px rgba(0,0,0,0.6)!important;letter-spacing:0.3px!important;white-space:nowrap!important}
+.leaflet-tooltip-top:before{display:none!important}
 .map-legend{position:absolute;bottom:28px;left:12px;z-index:800;background:rgba(17,24,39,0.92);border:1px solid #1e293b;border-radius:10px;padding:12px 16px;font-size:12px;color:#94a3b8;backdrop-filter:blur(8px)}
 .map-legend-row{display:flex;align-items:center;gap:8px;margin:4px 0}
 .map-legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
@@ -769,59 +771,75 @@ new TradingView.widget({"autosize":true,"symbol":"LSE:BOY","interval":"D","timez
 </div>
 <script>
 (function(){
-const map=L.map('leafletMap',{center:[35,10],zoom:2.4,minZoom:2,maxZoom:6,zoomControl:true,attributionControl:true,scrollWheelZoom:true});
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nopoi/{z}/{x}/{y}{r}.png',{attribution:'&copy; <a href="https://carto.com/">CARTO</a>',subdomains:'abcd',maxZoom:19}).addTo(map);
-
-const locations=[
-{lat:39.8,lng:-98.5,name:'United States',revenue:'260.8',facilities:'60+',focus:'A&D, Automotive, Energy, Medical',color:'#3b82f6',r:18,cities:'Ohio, California, Rhode Island, Lake City'},
-{lat:23.6,lng:-102.5,name:'Mexico',revenue:'25.0',facilities:'5+',focus:'Automotive, new Monterrey greenfield',color:'#10b981',r:10,cities:'Monterrey (new)'},
-{lat:53.5,lng:-1.5,name:'United Kingdom',revenue:'65.2',facilities:'15+',focus:'A&D, GI, HQ (Macclesfield)',color:'#3b82f6',r:14,cities:'Macclesfield (HQ), various'},
-{lat:46.6,lng:2.2,name:'France',revenue:'95.9',facilities:'20+ (10 sold in 2025)',focus:'A&D, Automotive (10 legacy sites divested Nov 2025)',color:'#3b82f6',r:16,cities:'Multiple regions'},
-{lat:51.1,lng:10.4,name:'Germany',revenue:'69.9',facilities:'12+',focus:'Automotive, GI, expanding Defence pipeline',color:'#3b82f6',r:14,cities:'Multiple regions'},
-{lat:62.0,lng:15.0,name:'Sweden',revenue:'45.1',facilities:'10+',focus:'Automotive, GI, Energy',color:'#10b981',r:11,cities:'Multiple regions'},
-{lat:52.1,lng:5.3,name:'Netherlands',revenue:'31.3',facilities:'8+',focus:'Automotive, GI, S3P processes',color:'#10b981',r:10,cities:'Multiple regions'},
-{lat:50.0,lng:15.5,name:'Eastern Europe',revenue:'~20',facilities:'5+',focus:'Czech Rep, Poland, Hungary &mdash; Automotive, EV supply chain',color:'#f59e0b',r:8,cities:'Czech Republic, Poland, Hungary'},
-{lat:46.0,lng:8.5,name:'Switzerland',revenue:'~10',facilities:'2+',focus:'Specialist Technologies',color:'#f59e0b',r:7,cities:''},
-{lat:40.5,lng:-3.7,name:'Spain',revenue:'~8',facilities:'2+',focus:'Automotive, GI',color:'#f59e0b',r:6,cities:''},
-{lat:41.9,lng:12.5,name:'Italy',revenue:'~8',facilities:'2+',focus:'Automotive, Energy',color:'#f59e0b',r:6,cities:''},
-{lat:56.3,lng:10.0,name:'Denmark',revenue:'~5',facilities:'1-2',focus:'GI, Wind Energy',color:'#f59e0b',r:5,cities:''},
-{lat:35.9,lng:104.2,name:'China',revenue:'~15',facilities:'3+',focus:'Automotive, new greenfield capacity',color:'#f59e0b',r:8,cities:''},
-{lat:36.5,lng:127.8,name:'South Korea',revenue:'New',facilities:'1 (greenfield)',focus:'First S3P facility in Asia ($10m investment)',color:'#ef4444',r:7,cities:'New $10m greenfield'},
-{lat:36.2,lng:138.3,name:'Japan',revenue:'~10',facilities:'2+',focus:'Automotive, GI',color:'#f59e0b',r:7,cities:''},
-{lat:25.3,lng:51.2,name:'Middle East',revenue:'~5',facilities:'1-2',focus:'Energy, Oil & Gas (project delays in 2025)',color:'#f59e0b',r:5,cities:'UAE/Qatar region'},
-{lat:1.35,lng:103.8,name:'Singapore',revenue:'~3',facilities:'1',focus:'Regional hub, Surface Technology',color:'#f59e0b',r:4,cities:''},
-{lat:55.8,lng:37.6,name:'Russia/Turkey',revenue:'~5',facilities:'1-2',focus:'Energy, Industrial',color:'#f59e0b',r:5,cities:''},
-];
-
-locations.forEach(loc=>{
-const pulseColor=loc.color;
-const marker=L.circleMarker([loc.lat,loc.lng],{radius:loc.r,fillColor:loc.color,color:loc.color,weight:2,opacity:0.8,fillOpacity:0.5}).addTo(map);
-
-const glow=L.circleMarker([loc.lat,loc.lng],{radius:loc.r+8,fillColor:loc.color,color:'transparent',weight:0,fillOpacity:0.12}).addTo(map);
-
-const popup=`
-<div style="min-width:200px">
-<div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:6px">${loc.name}</div>
-<div class="pop-label">Revenue (FY25)</div>
-<div class="pop-rev">&pound;${loc.revenue}m</div>
-<div style="margin-top:8px">
-<div class="pop-label">Facilities</div>
-<div>${loc.facilities}</div>
-</div>
-<div style="margin-top:8px">
-<div class="pop-label">Focus Areas</div>
-<div style="font-size:12px">${loc.focus}</div>
-</div>
-${loc.cities?'<div style="margin-top:6px;font-size:11px;color:#64748b">'+loc.cities+'</div>':''}
-</div>`;
-
-marker.bindPopup(popup,{maxWidth:280,closeButton:true});
-marker.on('mouseover',function(){this.setStyle({fillOpacity:0.9,weight:3});glow.setStyle({fillOpacity:0.25})});
-marker.on('mouseout',function(){this.setStyle({fillOpacity:0.5,weight:2});glow.setStyle({fillOpacity:0.12})});
+const map=L.map('leafletMap',{
+center:[30,15],zoom:2,minZoom:2,maxZoom:8,
+zoomControl:true,attributionControl:true,scrollWheelZoom:true,
+zoomSnap:0.5,zoomDelta:0.5,worldCopyJump:true
 });
 
-// Add connecting lines for major trade routes
-const routes=[
+// CartoDB dark matter - free, no API key needed
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+subdomains:'abcd',maxZoom:19
+}).addTo(map);
+
+// Also try loading after a short delay to ensure container is sized
+setTimeout(function(){map.invalidateSize()},200);
+
+const locations=[
+{lat:39.8,lng:-98.5,name:'United States',revenue:'260.8',facilities:'60+',focus:'A&D, Automotive, Energy, Medical',color:'#3b82f6',r:16,cities:'Ohio, California, Rhode Island, Lake City'},
+{lat:23.6,lng:-102.5,name:'Mexico',revenue:'25.0',facilities:'5+',focus:'Automotive, new Monterrey greenfield',color:'#10b981',r:9,cities:'Monterrey (new)'},
+{lat:53.5,lng:-1.5,name:'United Kingdom',revenue:'65.2',facilities:'15+',focus:'A&D, GI, HQ (Macclesfield)',color:'#3b82f6',r:12,cities:'Macclesfield (HQ), various'},
+{lat:46.6,lng:2.2,name:'France',revenue:'95.9',facilities:'20+ (10 sold in 2025)',focus:'A&D, Automotive (10 legacy sites divested Nov 2025)',color:'#3b82f6',r:14,cities:'Multiple regions'},
+{lat:51.1,lng:10.4,name:'Germany',revenue:'69.9',facilities:'12+',focus:'Automotive, GI, expanding Defence pipeline',color:'#3b82f6',r:12,cities:'Multiple regions'},
+{lat:62.0,lng:15.0,name:'Sweden',revenue:'45.1',facilities:'10+',focus:'Automotive, GI, Energy',color:'#10b981',r:10,cities:'Multiple regions'},
+{lat:52.1,lng:5.3,name:'Netherlands',revenue:'31.3',facilities:'8+',focus:'Automotive, GI, S3P processes',color:'#10b981',r:9,cities:'Multiple regions'},
+{lat:50.0,lng:15.5,name:'Eastern Europe',revenue:'~20',facilities:'5+',focus:'Czech Rep, Poland, Hungary \u2014 Automotive, EV supply chain',color:'#f59e0b',r:7,cities:'Czech Republic, Poland, Hungary'},
+{lat:46.0,lng:8.5,name:'Switzerland',revenue:'~10',facilities:'2+',focus:'Specialist Technologies',color:'#f59e0b',r:6,cities:''},
+{lat:40.5,lng:-3.7,name:'Spain',revenue:'~8',facilities:'2+',focus:'Automotive, GI',color:'#f59e0b',r:5,cities:''},
+{lat:41.9,lng:12.5,name:'Italy',revenue:'~8',facilities:'2+',focus:'Automotive, Energy',color:'#f59e0b',r:5,cities:''},
+{lat:56.3,lng:10.0,name:'Denmark',revenue:'~5',facilities:'1-2',focus:'GI, Wind Energy',color:'#f59e0b',r:4,cities:''},
+{lat:35.9,lng:104.2,name:'China',revenue:'~15',facilities:'3+',focus:'Automotive, new greenfield capacity',color:'#f59e0b',r:7,cities:''},
+{lat:36.5,lng:127.8,name:'South Korea',revenue:'New',facilities:'1 (greenfield)',focus:'First S3P facility in Asia ($10m investment)',color:'#ef4444',r:6,cities:'New $10m greenfield'},
+{lat:36.2,lng:138.3,name:'Japan',revenue:'~10',facilities:'2+',focus:'Automotive, GI',color:'#f59e0b',r:6,cities:''},
+{lat:25.3,lng:51.2,name:'Middle East',revenue:'~5',facilities:'1-2',focus:'Energy, Oil & Gas (project delays in 2025)',color:'#f59e0b',r:4,cities:'UAE/Qatar region'},
+{lat:1.35,lng:103.8,name:'Singapore',revenue:'~3',facilities:'1',focus:'Regional hub, Surface Technology',color:'#f59e0b',r:3,cities:''},
+{lat:40.0,lng:32.0,name:'Turkey',revenue:'~5',facilities:'1-2',focus:'Energy, Industrial',color:'#f59e0b',r:4,cities:''},
+];
+
+locations.forEach(function(loc){
+// Outer glow ring
+L.circleMarker([loc.lat,loc.lng],{
+radius:loc.r+6,fillColor:loc.color,color:'transparent',weight:0,fillOpacity:0.1
+}).addTo(map);
+
+// Main dot
+var marker=L.circleMarker([loc.lat,loc.lng],{
+radius:loc.r,fillColor:loc.color,color:'#fff',weight:1.5,opacity:0.6,fillOpacity:0.65
+}).addTo(map);
+
+// Country label
+L.tooltip({permanent:true,direction:'top',className:'country-label',offset:[0,-loc.r-4]})
+.setContent(loc.name)
+.setLatLng([loc.lat,loc.lng])
+.addTo(map);
+
+var popup='<div style="min-width:200px">'
++'<div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:6px">'+loc.name+'</div>'
++'<div class="pop-label">Revenue (FY25)</div>'
++'<div class="pop-rev">\u00a3'+loc.revenue+'m</div>'
++'<div style="margin-top:8px"><div class="pop-label">Facilities</div><div>'+loc.facilities+'</div></div>'
++'<div style="margin-top:8px"><div class="pop-label">Focus Areas</div><div style="font-size:12px">'+loc.focus+'</div></div>'
++(loc.cities?'<div style="margin-top:6px;font-size:11px;color:#64748b">'+loc.cities+'</div>':'')
++'</div>';
+
+marker.bindPopup(popup,{maxWidth:280,closeButton:true});
+marker.on('mouseover',function(){this.setStyle({fillOpacity:0.95,weight:3,color:'#fff'})});
+marker.on('mouseout',function(){this.setStyle({fillOpacity:0.65,weight:1.5,color:'#fff'})});
+});
+
+// Dashed connection lines between key hubs
+var routes=[
 [[53.5,-1.5],[39.8,-98.5]],
 [[53.5,-1.5],[46.6,2.2]],
 [[53.5,-1.5],[51.1,10.4]],
@@ -829,7 +847,7 @@ const routes=[
 [[51.1,10.4],[35.9,104.2]],
 [[53.5,-1.5],[36.5,127.8]],
 ];
-routes.forEach(r=>{L.polyline(r,{color:'#3b82f6',weight:1,opacity:0.15,dashArray:'6,8'}).addTo(map)});
+routes.forEach(function(r){L.polyline(r,{color:'#3b82f6',weight:1,opacity:0.12,dashArray:'6,10'}).addTo(map)});
 })();
 </script>
 </div>
